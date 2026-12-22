@@ -15,6 +15,7 @@ const MESSAGES: Record<string, string> = {
   INVALID_LINE: 'في السلة صنف غير صحيح. راجع السلة.',
   INVALID_QTY: 'الكمية يجب أن تكون من 1 إلى 50.',
   ITEM_UNAVAILABLE: 'أحد الأصناف لم يعد متاحاً. راجع السلة.',
+  PRICE_CHANGED: 'السعر اتغير قبل التأكيد. راجع المبلغ الجديد ثم أكد طلبك.',
   ADVANCE_BOOKING_REQUIRED: 'هذا الصنف بالحجز المسبق فقط. اتصل بالفرع.',
   INVALID_CLIENT_REF: 'حدث خطأ في إرسال الطلب. حدّث الصفحة وحاول مرة أخرى.',
   ORDER_NOT_FOUND: 'الطلب غير موجود.',

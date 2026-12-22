@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router'
 import { BandHeader, BandSheet } from '@/components/BandHeader'
 import { BottomNav } from '@/components/BottomNav'
+import { ForgetMe } from '@/components/ForgetMe'
 import { TrackForm } from '@/components/TrackForm'
 import { api, errorMessage } from '@/lib/api'
 
@@ -31,6 +32,7 @@ export function TrackPage() {
             return null
           }}
         />
+        <ForgetMe />
       </BandSheet>
       <BottomNav />
     </>

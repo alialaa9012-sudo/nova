@@ -4,12 +4,12 @@
 // database; this file only sends the request and reads the result.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { cleanNote } from '../cart'
-import { findSize, getBranch, type BranchId, type DeliveryZone } from '../catalog'
-import type { OrderStatus } from '../orderStatus'
+import { findSize, getBranch, getMenu, type BranchId, type DeliveryZone } from '../catalog'
+import { OPEN_STATUSES, type OrderStatus } from '../orderStatus'
 import { cleanOrderNumber } from '../orderNumber'
 import { normalizeEgyptianMobile, toAsciiDigits } from '../phone'
 import { cleanZoneName, DEFAULT_ZONE_TYPE, MAX_ZONE_FEE, MAX_ZONE_NAME, zoneKey, zoneLabel } from '../zones'
-import { ApiError, type AuthApi, type NewZoneInput, type Order, type OrdersApi, type PlaceOrderInput } from './types'
+import { ApiError, HISTORY_LIMIT, type AuthApi, type NewZoneInput, type Order, type OrdersApi, type PlaceOrderInput } from './types'
 
 type Row = Record<string, unknown>
 
@@ -126,6 +126,8 @@ function fromTracked(t: Row, phone: string): Order {
 }
 
 const POLL_MS = 15_000
+/** Below the server's own cap of 1000 rows, so a short page always means the last one. */
+export const PAGE_SIZE = 500
 
 export function createSupabaseApi(client: SupabaseClient): OrdersApi {
   // The menu on screen comes from the app's files; the database has its own ids. A line is matched
@@ -154,6 +156,19 @@ export function createSupabaseApi(client: SupabaseClient): OrdersApi {
     })
     sizeIds.set(branchId, pending)
     return pending
+  }
+
+  /** Every size of the branch that is on sale now, with its price. */
+  const readSizes = async (branchId: string) => {
+    const rows = check(
+      await client
+        .from('menu_item_sizes')
+        .select('id, price, is_available, menu_items!inner(branch_id, is_active, menu_categories!inner(is_active))')
+        .eq('menu_items.branch_id', branchId)
+        .limit(1000),
+    ) as unknown as { id: number; price: number; is_available: boolean; menu_items: { is_active: boolean; menu_categories: { is_active: boolean } } }[]
+    // Staff can also read what is switched off, so check the switches here too.
+    return rows.filter((r) => r.is_available && r.menu_items.is_active && r.menu_items.menu_categories.is_active)
   }
 
   const toZone = (r: Row): DeliveryZone => ({
@@ -218,7 +233,7 @@ export function createSupabaseApi(client: SupabaseClient): OrdersApi {
         const found = findSize(branch.id, line.sizeId)
         const id = found ? ids.get(`${branch.id}|${found.item.category}|${found.item.name}|${found.size.label}`) : undefined
         if (id === undefined) throw new ApiError('ITEM_UNAVAILABLE')
-        return { size_id: id, qty: line.qty, note: cleanNote(line.note) }
+        return { size_id: id, qty: line.qty, note: cleanNote(line.note), price: line.price }
       })
       const placed = check(
         await client.rpc('place_order', {
@@ -234,6 +249,7 @@ export function createSupabaseApi(client: SupabaseClient): OrdersApi {
             landmark: input.landmark,
             notes: input.notes,
             client_ref: input.clientRef,
+            expected_total: input.expectedTotal,
             items,
           },
         }),
@@ -257,11 +273,24 @@ export function createSupabaseApi(client: SupabaseClient): OrdersApi {
     },
 
     async listOrders(options) {
-      // One day at a time: the board never downloads the whole history.
-      let q = client.from('orders').select(ORDER_COLUMNS)
-      if (options?.date) q = q.eq('order_date', options.date)
-      if (options?.since) q = q.gt('updated_at', options.since)
-      const rows = check(await q.order('created_at', { ascending: false }).limit(1000)) as unknown as Row[]
+      // The server returns at most 1000 rows a request, so read in pages ordered by (created_at, id):
+      // nothing is cut off silently. Only the all-history view stops at HISTORY_LIMIT.
+      const wanted = options?.date || options?.since || options?.open ? Infinity : HISTORY_LIMIT
+      const rows: Row[] = []
+      let last: Row | undefined
+      for (;;) {
+        let q = client.from('orders').select(ORDER_COLUMNS)
+        if (options?.date) q = q.eq('order_date', options.date)
+        if (options?.since) q = q.gt('updated_at', options.since)
+        if (options?.open) q = q.in('status', OPEN_STATUSES)
+        if (last) q = q.or(`created_at.lt."${last.created_at}",and(created_at.eq."${last.created_at}",id.lt.${last.id})`)
+        const page = check(
+          await q.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(PAGE_SIZE),
+        ) as unknown as Row[]
+        rows.push(...page)
+        if (page.length < PAGE_SIZE || rows.length >= wanted) break
+        last = page[page.length - 1]
+      }
       return rows.map(fromRow)
     },
 
@@ -291,6 +320,32 @@ export function createSupabaseApi(client: SupabaseClient): OrdersApi {
 
     async advanceDueOrders() {
       check(await client.rpc('advance_due_orders'))
+    },
+
+    async branchState(branchId) {
+      // Row level security shows customers only what is on sale, so anything missing here is not.
+      const [branch, ids, rows] = await Promise.all([
+        client.from('branches').select('accepting_orders').eq('id', branchId).maybeSingle(),
+        loadSizeIds(branchId),
+        readSizes(branchId),
+      ])
+      const paused = check(branch) as unknown as Row | null
+      const onSale = new Map(rows.map((r) => [r.id, num(r.price)]))
+      const prices: Record<string, number | null> = {}
+      for (const category of getMenu(branchId)) {
+        for (const item of category.items) {
+          for (const size of item.sizes) {
+            const id = ids.get(`${branchId}|${category.name}|${item.name}|${size.label}`)
+            prices[size.id] = id === undefined ? null : (onSale.get(id) ?? null)
+          }
+        }
+      }
+      return { acceptingOrders: paused ? Boolean(paused.accepting_orders) : false, prices }
+    },
+
+    async pausedBranches() {
+      const rows = check(await client.from('branches').select('id').eq('accepting_orders', false)) as unknown as Row[]
+      return rows.map((r) => String(r.id) as BranchId)
     },
 
     async listZones(branchId) {

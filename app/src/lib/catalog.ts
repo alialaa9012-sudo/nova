@@ -236,21 +236,33 @@ const ZONE_SOURCES: Record<string, string> = {
 function buildMenu(file: string): MenuCategory[] {
   const source = MENU_SOURCES[file]
   if (!source) throw new Error(`unknown menu file ${file}`)
+  return menuFromCsv(file, source.prefix, source.text)
+}
+
+/**
+ * Builds a menu from its CSV text. Every size has a permanent `id` in the file (item «w12», size
+ * «w12-2»), so reordering rows or renaming a dish never changes what a saved cart points at.
+ */
+export function menuFromCsv(file: string, prefix: string, text: string): MenuCategory[] {
   const categories: MenuCategory[] = []
   const items = new Map<string, MenuItem>()
-  for (const row of parseCsv(source.text)) {
+  const used = new Set<string>()
+  for (const row of parseCsv(text)) {
     if (row.status === 'excluded') continue
     let category = categories.find((c) => c.name === row.category)
     if (!category) {
-      category = { id: `${source.prefix}c${categories.length + 1}`, name: row.category, items: [] }
+      category = { id: `${prefix}c${categories.length + 1}`, name: row.category, items: [] }
       categories.push(category)
     }
     const key = `${row.category}|${row.item}`
+    const itemId = row.id?.replace(/-\d+$/, '')
+    if (!itemId || !row.id.startsWith(prefix) || used.has(row.id)) throw new Error(`${file}: «${key} ${row.size_label}» needs its own id`)
+    used.add(row.id)
     let item = items.get(key)
     if (!item) {
       const extra = menuExtras.get(`${file}|${key}`)
       item = {
-        id: `${source.prefix}${items.size + 1}`,
+        id: itemId,
         category: row.category,
         name: row.item,
         description: row.description,
@@ -264,7 +276,8 @@ function buildMenu(file: string): MenuCategory[] {
       items.set(key, item)
       category.items.push(item)
     }
-    item.sizes.push({ id: `${item.id}-${item.sizes.length + 1}`, label: row.size_label, price: Number(row.price) })
+    if (item.id !== itemId) throw new Error(`${file}: the sizes of «${key}» must share one item id`)
+    item.sizes.push({ id: row.id, label: row.size_label, price: Number(row.price) })
     if (row.status === 'check') item.needsReview = true
   }
   return categories

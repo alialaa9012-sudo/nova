@@ -6,6 +6,10 @@ export type OrderStatus = 'new' | 'preparing' | 'out_for_delivery' | 'delivered'
 
 export const STATUS_FLOW: OrderStatus[] = ['new', 'preparing', 'out_for_delivery', 'delivered']
 
+/** Orders still waiting on the restaurant; the board never loses sight of these, whatever their date. */
+export const OPEN_STATUSES: OrderStatus[] = ['new', 'preparing', 'out_for_delivery']
+export const isOpenStatus = (status: OrderStatus) => OPEN_STATUSES.includes(status)
+
 /**
  * Minutes from acceptance until the order is ready, as {earliest, latest}. At the latest time the
  * order moves on by itself. Same numbers as prep_window() in the database.

@@ -44,14 +44,15 @@ export function TrackForm({ onDone }: { onDone: (query: TrackQuery) => Promise<s
           <input
             {...fieldProps('track-query', error)}
             inputMode="tel"
-            dir="ltr"
-            placeholder="#12  أو  01XXXXXXXXX"
+            // The hint reads right to left with each number isolated; what the customer types is digits.
+            dir={value ? 'ltr' : 'rtl'}
+            placeholder={'\u2066#12\u2069 أو \u206601XXXXXXXXX\u2069'}
             value={value}
             onChange={(e) => {
               setValue(e.target.value)
               setError(undefined)
             }}
-            className={cn(rowInput, 'text-end tracking-wide tabular-nums')}
+            className={cn(rowInput, value ? 'text-end' : 'text-start', 'tracking-wide tabular-nums')}
           />
         </IconField>
       </div>

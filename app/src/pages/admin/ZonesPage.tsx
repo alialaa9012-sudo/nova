@@ -49,11 +49,20 @@ export function ZonesPage() {
   const [confirmId, setConfirmId] = useState<string | null>(null)
   const branch = branches.find((b) => b.id === branchId) ?? branches[0]
 
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+
   useEffect(() => {
     let alive = true
     const load = async () => {
-      const list = await api.listZones(branchId)
-      if (alive) setZones(list)
+      try {
+        const list = await api.listZones(branchId)
+        if (!alive) return
+        setZones(list)
+        setFailed(false)
+      } catch {
+        if (alive) setFailed(true) // the last list stays, with a warning
+      }
     }
     void load()
     const stop = api.subscribe(() => void load(), { pollMs: 120_000 })
@@ -61,7 +70,7 @@ export function ZonesPage() {
       alive = false
       stop()
     }
-  }, [branchId])
+  }, [branchId, attempt])
 
   const list = useMemo(() => zones ?? [], [zones])
   // Ashry groups its zones (مجاورة، حي، كود); the other branches have plain areas only.
@@ -137,6 +146,14 @@ export function ZonesPage() {
       <AdminNav />
       <main id="content" tabIndex={-1} className="outline-none mx-auto grid max-w-[1320px] gap-4 px-5 pt-4 pb-8 md:px-6 lg:px-8">
         <h1 className="sr-only">مناطق التوصيل</h1>
+        {failed ? (
+          <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[20px] bg-danger-soft px-4 py-3 text-sm font-semibold text-danger-ink ring-1 ring-danger/30">
+            <p className="min-w-48 flex-1">تعذّر تحميل المناطق. تأكد من الإنترنت.</p>
+            <Button variant="outline" className="h-11 px-5 max-sm:w-full" onClick={() => setAttempt((n) => n + 1)}>
+              حاول مرة أخرى
+            </Button>
+          </div>
+        ) : null}
         {api.mode === 'local' ? (
           <p role="note" className="rounded-2xl bg-warning-soft p-3 text-sm font-semibold text-warning-ink">
             وضع تجريبي: المناطق التي تضيفها تُحفظ في هذا المتصفح فقط. بعد ربط قاعدة البيانات تظهر لكل الأجهزة، ويضيفها المدير فقط.

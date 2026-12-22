@@ -1,0 +1,317 @@
+id,menu_file,category,item,size_label
+w1-1,menu_ashry_zagazig.csv,الشوربة,شوربة لسان عصفور,
+w2-1,menu_ashry_zagazig.csv,الشوربة,شوربة بهاريز,
+w3-1,menu_ashry_zagazig.csv,الشوربة,شوربة عدس,
+w4-1,menu_ashry_zagazig.csv,الشوربة,شوربة كوارع,
+w5-1,menu_ashry_zagazig.csv,الشوربة,شوربة كوارع كمونية,
+w6-1,menu_ashry_zagazig.csv,الشوربة,شوربة تشيكن مشروم بالكريمة,
+w7-1,menu_ashry_zagazig.csv,الأطباق الرئيسية,وجبة التوفير,
+w8-1,menu_ashry_zagazig.csv,الأطباق الرئيسية,كفتة و فراخ,
+w9-1,menu_ashry_zagazig.csv,الأطباق الرئيسية,نص فرخة شيش وخضار,
+w10-1,menu_ashry_zagazig.csv,الأطباق الرئيسية,ميكس مشوي,
+w11-1,menu_ashry_zagazig.csv,الأطباق الرئيسية,ضلوع خليها مشاوي,
+w12-1,menu_ashry_zagazig.csv,الأطباق الرئيسية,ميكس جريل,
+w13-1,menu_ashry_zagazig.csv,الأطباق الرئيسية,ميكس جريل فراخ,
+w14-1,menu_ashry_zagazig.csv,الأطباق الرئيسية,ميكس جريل لحوم,
+w15-1,menu_ashry_zagazig.csv,الأطباق الرئيسية,موزة ضاني,
+w16-1,menu_ashry_zagazig.csv,الأطباق الرئيسية,جرة موزة,
+w17-1,menu_ashry_zagazig.csv,الأطباق الرئيسية,صدور دجاج مشوي وسوتيه,
+w18-1,menu_ashry_zagazig.csv,المشويات,صدور فراخ,ربع
+w18-2,menu_ashry_zagazig.csv,المشويات,صدور فراخ,تلت
+w18-3,menu_ashry_zagazig.csv,المشويات,صدور فراخ,نص
+w18-4,menu_ashry_zagazig.csv,المشويات,صدور فراخ,كيلو
+w19-1,menu_ashry_zagazig.csv,المشويات,كفتة فراخ,ربع
+w19-2,menu_ashry_zagazig.csv,المشويات,كفتة فراخ,تلت
+w19-3,menu_ashry_zagazig.csv,المشويات,كفتة فراخ,نص
+w19-4,menu_ashry_zagazig.csv,المشويات,كفتة فراخ,كيلو
+w20-1,menu_ashry_zagazig.csv,المشويات,شيش طاووق,ربع
+w20-2,menu_ashry_zagazig.csv,المشويات,شيش طاووق,تلت
+w20-3,menu_ashry_zagazig.csv,المشويات,شيش طاووق,نص
+w20-4,menu_ashry_zagazig.csv,المشويات,شيش طاووق,كيلو
+w21-1,menu_ashry_zagazig.csv,المشويات,كفتة بقري,ربع
+w21-2,menu_ashry_zagazig.csv,المشويات,كفتة بقري,تلت
+w21-3,menu_ashry_zagazig.csv,المشويات,كفتة بقري,نص
+w21-4,menu_ashry_zagazig.csv,المشويات,كفتة بقري,كيلو
+w22-1,menu_ashry_zagazig.csv,المشويات,كفتة ضاني,ربع
+w22-2,menu_ashry_zagazig.csv,المشويات,كفتة ضاني,تلت
+w22-3,menu_ashry_zagazig.csv,المشويات,كفتة ضاني,نص
+w22-4,menu_ashry_zagazig.csv,المشويات,كفتة ضاني,كيلو
+w23-1,menu_ashry_zagazig.csv,المشويات,طرب ضاني,ربع
+w23-2,menu_ashry_zagazig.csv,المشويات,طرب ضاني,تلت
+w23-3,menu_ashry_zagazig.csv,المشويات,طرب ضاني,نص
+w23-4,menu_ashry_zagazig.csv,المشويات,طرب ضاني,كيلو
+w24-1,menu_ashry_zagazig.csv,المشويات,سجق ضاني,ربع
+w24-2,menu_ashry_zagazig.csv,المشويات,سجق ضاني,تلت
+w24-3,menu_ashry_zagazig.csv,المشويات,سجق ضاني,نص
+w24-4,menu_ashry_zagazig.csv,المشويات,سجق ضاني,كيلو
+w25-1,menu_ashry_zagazig.csv,المشويات,كباب مشكل ضاني,ربع
+w25-2,menu_ashry_zagazig.csv,المشويات,كباب مشكل ضاني,تلت
+w25-3,menu_ashry_zagazig.csv,المشويات,كباب مشكل ضاني,نص
+w25-4,menu_ashry_zagazig.csv,المشويات,كباب مشكل ضاني,كيلو
+w26-1,menu_ashry_zagazig.csv,المشويات,كباب ضاني,ربع
+w26-2,menu_ashry_zagazig.csv,المشويات,كباب ضاني,تلت
+w26-3,menu_ashry_zagazig.csv,المشويات,كباب ضاني,نص
+w26-4,menu_ashry_zagazig.csv,المشويات,كباب ضاني,كيلو
+w27-1,menu_ashry_zagazig.csv,المشويات,ريش ضاني,ربع
+w27-2,menu_ashry_zagazig.csv,المشويات,ريش ضاني,تلت
+w27-3,menu_ashry_zagazig.csv,المشويات,ريش ضاني,نص
+w27-4,menu_ashry_zagazig.csv,المشويات,ريش ضاني,كيلو
+w28-1,menu_ashry_zagazig.csv,المشويات,ستيك,ربع
+w28-2,menu_ashry_zagazig.csv,المشويات,ستيك,تلت
+w28-3,menu_ashry_zagazig.csv,المشويات,ستيك,نص
+w28-4,menu_ashry_zagazig.csv,المشويات,ستيك,كيلو
+w29-1,menu_ashry_zagazig.csv,المشويات,فرخة مشوية,نص
+w29-2,menu_ashry_zagazig.csv,المشويات,فرخة مشوية,فرخة
+w30-1,menu_ashry_zagazig.csv,المشويات,حمام محشي مشوي,
+w31-1,menu_ashry_zagazig.csv,المشويات,نص مسحب,
+w32-1,menu_ashry_zagazig.csv,المشويات,فرخة مسحب,
+w33-1,menu_ashry_zagazig.csv,الطواجن,ملوخية سادة,
+w34-1,menu_ashry_zagazig.csv,الطواجن,بطاطس سادة,
+w35-1,menu_ashry_zagazig.csv,الطواجن,بامية سادة,
+w36-1,menu_ashry_zagazig.csv,الطواجن,مكرونة فرن,
+w37-1,menu_ashry_zagazig.csv,الطواجن,مسقعة تركي,
+w38-1,menu_ashry_zagazig.csv,الطواجن,لسان عصفور باللحمة,
+w39-1,menu_ashry_zagazig.csv,الطواجن,بطاطس باللحمة,
+w40-1,menu_ashry_zagazig.csv,الطواجن,معمر سادة,
+w41-1,menu_ashry_zagazig.csv,الطواجن,معمر حمام,
+w42-1,menu_ashry_zagazig.csv,الطواجن,معمر لحم,
+w43-1,menu_ashry_zagazig.csv,الطواجن,لحمة بالبصل,
+w44-1,menu_ashry_zagazig.csv,الطواجن,ورق عنب كوارع,
+w45-1,menu_ashry_zagazig.csv,الطواجن,ورق عنب عكاوي,
+w46-1,menu_ashry_zagazig.csv,الطواجن,بامية باللحم,
+w47-1,menu_ashry_zagazig.csv,الطواجن,حلة ورق عنب ستيك,
+w48-1,menu_ashry_zagazig.csv,الطواجن,حلة محشي كرنب,
+w49-1,menu_ashry_zagazig.csv,الطواجن,كباب حلة,
+w50-1,menu_ashry_zagazig.csv,الطواجن,عكاوي بالبصل,
+w51-1,menu_ashry_zagazig.csv,الطواجن,طاجن كوارع بالبصل,
+w52-1,menu_ashry_zagazig.csv,الأطباق الجانبية,باسكيت عيش,
+w53-1,menu_ashry_zagazig.csv,الأطباق الجانبية,أرز أبيض,
+w54-1,menu_ashry_zagazig.csv,الأطباق الجانبية,أرز مندي,
+w55-1,menu_ashry_zagazig.csv,الأطباق الجانبية,أرز شعرية,
+w56-1,menu_ashry_zagazig.csv,الأطباق الجانبية,أرز بالخلطة بالمكسرات,
+w57-1,menu_ashry_zagazig.csv,الأطباق الجانبية,شعرية مكسرات,
+w58-1,menu_ashry_zagazig.csv,الأطباق الجانبية,كيلو أرز مندي,
+w59-1,menu_ashry_zagazig.csv,الأطباق الجانبية,بطاطس بوم فريت,
+w60-1,menu_ashry_zagazig.csv,الأطباق الجانبية,سوتيه,
+w61-1,menu_ashry_zagazig.csv,الأطباق الجانبية,حواوشي باللحم البقري,
+w62-1,menu_ashry_zagazig.csv,الأطباق الجانبية,حواوشي باللحم الضاني,
+w63-1,menu_ashry_zagazig.csv,المندي,صوص مندي صغير,
+w64-1,menu_ashry_zagazig.csv,المندي,صوص مندي كبير,
+w65-1,menu_ashry_zagazig.csv,المندي,نصف فرخة مندي,
+w66-1,menu_ashry_zagazig.csv,المندي,فرخة مندي,
+w67-1,menu_ashry_zagazig.csv,المندي,لحم مندي,
+w68-1,menu_ashry_zagazig.csv,المندي,لحم سوبر مندي,
+w69-1,menu_ashry_zagazig.csv,المندي,نصف كيلو لحم مندي,
+w70-1,menu_ashry_zagazig.csv,المندي,كيلو لحم مندي,
+w71-1,menu_ashry_zagazig.csv,العزائم والعقائق,ثمن تيس مندي كبير,
+w72-1,menu_ashry_zagazig.csv,العزائم والعقائق,ربع تيس مندي كبير,
+w73-1,menu_ashry_zagazig.csv,العزائم والعقائق,نص تيس مندي كبير,
+w74-1,menu_ashry_zagazig.csv,العزائم والعقائق,تيس مندي كبير,
+w75-1,menu_ashry_zagazig.csv,الصواني,صينية فردين,
+w76-1,menu_ashry_zagazig.csv,الصواني,صينية الأمراء,
+w77-1,menu_ashry_zagazig.csv,الصواني,صينية الأصدقاء,
+w78-1,menu_ashry_zagazig.csv,الصواني,صينية الصحاب,
+w79-1,menu_ashry_zagazig.csv,الصواني,صينية الوحوش,
+w80-1,menu_ashry_zagazig.csv,الصواني,صينية خليها مشاوي,
+w81-1,menu_ashry_zagazig.csv,الشوايات,شواية لحم 2 فرد,
+w82-1,menu_ashry_zagazig.csv,الشوايات,شواية خليها مشاوي 2 فرد,
+w83-1,menu_ashry_zagazig.csv,الشوايات,شواية لحوم 4 فرد,
+w84-1,menu_ashry_zagazig.csv,الشوايات,شواية خليها مشاوي 4 فرد,
+w85-1,menu_ashry_zagazig.csv,الفتة,فتة سادة,
+w86-1,menu_ashry_zagazig.csv,الفتة,فتة كوارع,
+w87-1,menu_ashry_zagazig.csv,الفتة,فتة موزة,
+w88-1,menu_ashry_zagazig.csv,الطاسات,طاسة سجق,
+w89-1,menu_ashry_zagazig.csv,الطاسات,طاسة كبدة,
+w90-1,menu_ashry_zagazig.csv,الطاسات,طاسة خليها مشاوي,
+w91-1,menu_ashry_zagazig.csv,البدوي,مبكبكة سادة,ربع
+w91-2,menu_ashry_zagazig.csv,البدوي,مبكبكة سادة,نص
+w91-3,menu_ashry_zagazig.csv,البدوي,مبكبكة سادة,كيلو
+w92-1,menu_ashry_zagazig.csv,البدوي,مبكبكة باللحم,ربع
+w92-2,menu_ashry_zagazig.csv,البدوي,مبكبكة باللحم,نص
+w92-3,menu_ashry_zagazig.csv,البدوي,مبكبكة باللحم,كيلو
+w93-1,menu_ashry_zagazig.csv,المقبلات,سمبوسك جبنة 5 قطع,
+w94-1,menu_ashry_zagazig.csv,المقبلات,سمبوسك لحم 5 قطع,
+w95-1,menu_ashry_zagazig.csv,المقبلات,رقاق باللحمة المفرومة,
+w96-1,menu_ashry_zagazig.csv,المقبلات,ورق عنب,
+w97-1,menu_ashry_zagazig.csv,المقبلات,محشي مشكل,
+w98-1,menu_ashry_zagazig.csv,المقبلات,صينية محاشي,
+w99-1,menu_ashry_zagazig.csv,المقبلات,ممبار,
+w100-1,menu_ashry_zagazig.csv,المقبلات,كيلو ممبار,
+w101-1,menu_ashry_zagazig.csv,السلطات,طحينة,
+w102-1,menu_ashry_zagazig.csv,السلطات,بابا غنوج,
+w103-1,menu_ashry_zagazig.csv,السلطات,ثومية,
+w104-1,menu_ashry_zagazig.csv,السلطات,طماطم متبلة,
+w105-1,menu_ashry_zagazig.csv,السلطات,زبادي خيار,
+w106-1,menu_ashry_zagazig.csv,السلطات,مخلل مشكل,
+w107-1,menu_ashry_zagazig.csv,السلطات,سلطة خضراء,
+w108-1,menu_ashry_zagazig.csv,السلطات,باذنجان مخلل,
+w109-1,menu_ashry_zagazig.csv,السلطات,خيار مخلل,
+w110-1,menu_ashry_zagazig.csv,الحلو,مهلبية,
+w111-1,menu_ashry_zagazig.csv,الحلو,ارز بلبن,
+w112-1,menu_ashry_zagazig.csv,الحلو,كنافة نابلسية جبنة,
+w113-1,menu_ashry_zagazig.csv,الحلو,كنافة نابلسية قشطة,
+w114-1,menu_ashry_zagazig.csv,المشروبات,شاي زردة,
+w115-1,menu_ashry_zagazig.csv,المشروبات,قهوة تركي,
+w116-1,menu_ashry_zagazig.csv,المشروبات,قهوة فرنساوي,
+w117-1,menu_ashry_zagazig.csv,المشروبات,شاي,
+w118-1,menu_ashry_zagazig.csv,المشروبات,مشروب غازي,
+w119-1,menu_ashry_zagazig.csv,المشروبات,عصير ليمون,
+w120-1,menu_ashry_zagazig.csv,المشروبات,مياه صغيرة,
+b1-1,menu_tagamoa.csv,الشوربة,شوربة لسان عصفور,
+b2-1,menu_tagamoa.csv,الشوربة,شوربة بهاريز,
+b3-1,menu_tagamoa.csv,الشوربة,شوربة عدس,
+b4-1,menu_tagamoa.csv,الشوربة,شوربة كوارع,
+b5-1,menu_tagamoa.csv,الشوربة,شوربة حمام,
+b6-1,menu_tagamoa.csv,الشوربة,شوربة كريمة,
+b7-1,menu_tagamoa.csv,الشوربة,شوربة كوارع كمونية,
+b8-1,menu_tagamoa.csv,الأطباق الرئيسية,وجبة ميكس جريل,
+b9-1,menu_tagamoa.csv,الأطباق الرئيسية,ميكس جريل لحوم,
+b10-1,menu_tagamoa.csv,الأطباق الرئيسية,ميكس جريل فراخ,
+b11-1,menu_tagamoa.csv,المشويات,نصف فرخة مشوية,
+b12-1,menu_tagamoa.csv,المشويات,فرخة مشوية,
+b13-1,menu_tagamoa.csv,المشويات,حمام مشوي محشي أرز,
+b14-1,menu_tagamoa.csv,المشويات,حمام مشوي محشي فريك,
+b15-1,menu_tagamoa.csv,المشويات,نصف فرخة مسحب,
+b16-1,menu_tagamoa.csv,المشويات,فرخة مسحب,
+b17-1,menu_tagamoa.csv,المشويات,صدور فراخ,ربع
+b17-2,menu_tagamoa.csv,المشويات,صدور فراخ,تلت
+b17-3,menu_tagamoa.csv,المشويات,صدور فراخ,نص
+b18-1,menu_tagamoa.csv,المشويات,كفتة فراخ,ربع
+b18-2,menu_tagamoa.csv,المشويات,كفتة فراخ,تلت
+b18-3,menu_tagamoa.csv,المشويات,كفتة فراخ,نص
+b19-1,menu_tagamoa.csv,المشويات,شيش طاووق,ربع
+b19-2,menu_tagamoa.csv,المشويات,شيش طاووق,تلت
+b19-3,menu_tagamoa.csv,المشويات,شيش طاووق,نص
+b20-1,menu_tagamoa.csv,المشويات,كفتة بقري,ربع
+b20-2,menu_tagamoa.csv,المشويات,كفتة بقري,تلت
+b20-3,menu_tagamoa.csv,المشويات,كفتة بقري,نص
+b21-1,menu_tagamoa.csv,المشويات,كفتة ضاني,ربع
+b21-2,menu_tagamoa.csv,المشويات,كفتة ضاني,تلت
+b21-3,menu_tagamoa.csv,المشويات,كفتة ضاني,نص
+b22-1,menu_tagamoa.csv,المشويات,طرب ضاني,ربع
+b22-2,menu_tagamoa.csv,المشويات,طرب ضاني,تلت
+b22-3,menu_tagamoa.csv,المشويات,طرب ضاني,نص
+b23-1,menu_tagamoa.csv,المشويات,سجق ضاني,ربع
+b23-2,menu_tagamoa.csv,المشويات,سجق ضاني,تلت
+b23-3,menu_tagamoa.csv,المشويات,سجق ضاني,نص
+b24-1,menu_tagamoa.csv,المشويات,مشكل ضاني,ربع
+b24-2,menu_tagamoa.csv,المشويات,مشكل ضاني,تلت
+b24-3,menu_tagamoa.csv,المشويات,مشكل ضاني,نص
+b25-1,menu_tagamoa.csv,المشويات,كباب ضاني,ربع
+b25-2,menu_tagamoa.csv,المشويات,كباب ضاني,تلت
+b25-3,menu_tagamoa.csv,المشويات,كباب ضاني,نص
+b26-1,menu_tagamoa.csv,المشويات,كباب بتلو,ربع
+b26-2,menu_tagamoa.csv,المشويات,كباب بتلو,تلت
+b26-3,menu_tagamoa.csv,المشويات,كباب بتلو,نص
+b27-1,menu_tagamoa.csv,المشويات,ريش ضاني,ربع
+b27-2,menu_tagamoa.csv,المشويات,ريش ضاني,تلت
+b27-3,menu_tagamoa.csv,المشويات,ريش ضاني,نص
+b28-1,menu_tagamoa.csv,المشويات,بيت كلاوي ضاني,ربع
+b28-2,menu_tagamoa.csv,المشويات,بيت كلاوي ضاني,تلت
+b28-3,menu_tagamoa.csv,المشويات,بيت كلاوي ضاني,نص
+b29-1,menu_tagamoa.csv,المشويات,ريش بتلو,ربع
+b29-2,menu_tagamoa.csv,المشويات,ريش بتلو,تلت
+b29-3,menu_tagamoa.csv,المشويات,ريش بتلو,نص
+b30-1,menu_tagamoa.csv,المشويات,بيت كلاوي بتلو,ربع
+b30-2,menu_tagamoa.csv,المشويات,بيت كلاوي بتلو,تلت
+b30-3,menu_tagamoa.csv,المشويات,بيت كلاوي بتلو,نص
+b31-1,menu_tagamoa.csv,المشويات,ستيك بقري,ربع
+b31-2,menu_tagamoa.csv,المشويات,ستيك بقري,تلت
+b31-3,menu_tagamoa.csv,المشويات,ستيك بقري,نص
+b32-1,menu_tagamoa.csv,المشويات,فلتو ضاني,ربع
+b32-2,menu_tagamoa.csv,المشويات,فلتو ضاني,تلت
+b32-3,menu_tagamoa.csv,المشويات,فلتو ضاني,نص
+b33-1,menu_tagamoa.csv,المشويات,فلتو بقري,ربع
+b33-2,menu_tagamoa.csv,المشويات,فلتو بقري,تلت
+b33-3,menu_tagamoa.csv,المشويات,فلتو بقري,نص
+b34-1,menu_tagamoa.csv,الطواجن,ملوخية سادة,
+b35-1,menu_tagamoa.csv,الطواجن,بطاطس سادة,
+b36-1,menu_tagamoa.csv,الطواجن,بامية سادة,
+b37-1,menu_tagamoa.csv,الطواجن,بامية باللحم,
+b38-1,menu_tagamoa.csv,الطواجن,مكرونة فرن,
+b39-1,menu_tagamoa.csv,الطواجن,مسقعة خليها مشاوي,
+b40-1,menu_tagamoa.csv,الطواجن,لسان عصفور باللحمة,
+b41-1,menu_tagamoa.csv,الطواجن,بطاطس باللحمة,
+b42-1,menu_tagamoa.csv,الطواجن,أرز معمر سادة,
+b43-1,menu_tagamoa.csv,الطواجن,أرز معمر باللحمة,
+b44-1,menu_tagamoa.csv,الطواجن,ورق عنب كوارع,
+b45-1,menu_tagamoa.csv,الطواجن,حلة ورق عنب لحم استيك,
+b46-1,menu_tagamoa.csv,الطواجن,ورق عنب عكاوي,
+b47-1,menu_tagamoa.csv,الطواجن,طاجن كوارع بالبصل,
+b48-1,menu_tagamoa.csv,الطواجن,عكاوي بالبصل,
+b49-1,menu_tagamoa.csv,الطواجن,لحمة بالبصل,
+b50-1,menu_tagamoa.csv,الطواجن,طاجن كباب حلة,
+b51-1,menu_tagamoa.csv,الطواجن,جرة موزة ضاني,
+b52-1,menu_tagamoa.csv,الطواجن,طاجن موزة بقري بالفريك,
+b53-1,menu_tagamoa.csv,الطواجن,برام حمام,
+b54-1,menu_tagamoa.csv,الأطباق الجانبية,شعرية مكسرات,
+b55-1,menu_tagamoa.csv,الأطباق الجانبية,أرز بالشعرية,
+b56-1,menu_tagamoa.csv,الأطباق الجانبية,خضار سوتيه,
+b57-1,menu_tagamoa.csv,الأطباق الجانبية,أرز بسمتي,
+b58-1,menu_tagamoa.csv,الأطباق الجانبية,أرز ابيض,
+b59-1,menu_tagamoa.csv,الأطباق الجانبية,مكرونة بالصوص الأحمر,
+b60-1,menu_tagamoa.csv,الأطباق الجانبية,بطاطس مقلية,
+b61-1,menu_tagamoa.csv,الأطباق الجانبية,أرز خلطة بالمكسرات,
+b62-1,menu_tagamoa.csv,الأطباق الجانبية,بطاطس بوريه,
+b63-1,menu_tagamoa.csv,الأطباق الجانبية,بسمتي مكسرات,
+b64-1,menu_tagamoa.csv,المندي,نص فرخة مندي,
+b65-1,menu_tagamoa.csv,المندي,فرخة مندي,
+b66-1,menu_tagamoa.csv,المندي,لحم سوبر مندي,
+b67-1,menu_tagamoa.csv,العزائم والعقائق,ثمن تيس مندي,
+b68-1,menu_tagamoa.csv,العزائم والعقائق,ربع تيس مندي,
+b69-1,menu_tagamoa.csv,العزائم والعقائق,نصف تيس مندي,
+b70-1,menu_tagamoa.csv,العزائم والعقائق,تيس مندي,
+b71-1,menu_tagamoa.csv,الصواني,صينية الامراء,
+b72-1,menu_tagamoa.csv,الصواني,صينية الوحوش,
+b73-1,menu_tagamoa.csv,الصواني,صينية السلطان,
+b74-1,menu_tagamoa.csv,الصواني,صينية خليها مشاوي,
+b75-1,menu_tagamoa.csv,الروستو,موزة,
+b76-1,menu_tagamoa.csv,الروستو,ضلع,
+b77-1,menu_tagamoa.csv,الروستو,كتف,
+b78-1,menu_tagamoa.csv,الروستو,فخدة,
+b79-1,menu_tagamoa.csv,الفتة,فتة سادة,
+b80-1,menu_tagamoa.csv,الفتة,فتة كوارع,
+b81-1,menu_tagamoa.csv,الفتة,فتة موزة بقري,
+b82-1,menu_tagamoa.csv,الفتة,فتة موزه ضاني,
+b83-1,menu_tagamoa.csv,الطاسات,طاسة مكرونة بالسجق,
+b84-1,menu_tagamoa.csv,الطاسات,طاسة مكرونة داوود باشا,
+b85-1,menu_tagamoa.csv,الطاسات,طاسة مكرونة بالكبدة,
+b86-1,menu_tagamoa.csv,الطاسات,طاسة سجق,
+b87-1,menu_tagamoa.csv,الطاسات,طاسة كبدة,
+b88-1,menu_tagamoa.csv,الطاسات,طاسة خليها مشاوي,
+b89-1,menu_tagamoa.csv,الساندوتشات,ساندوتش كفتة,
+b90-1,menu_tagamoa.csv,الساندوتشات,ساندوتش سجق مشوي,
+b91-1,menu_tagamoa.csv,الساندوتشات,ساندوتش شيش طاوق,
+b92-1,menu_tagamoa.csv,الساندوتشات,ساندوتش كباب ضاني,
+b93-1,menu_tagamoa.csv,المقبلات,سمبوسك جبنة,
+b94-1,menu_tagamoa.csv,المقبلات,سمبوسك لحم,
+b95-1,menu_tagamoa.csv,المقبلات,ورق عنب,
+b96-1,menu_tagamoa.csv,المقبلات,صينية محشي مشكل,
+b97-1,menu_tagamoa.csv,المقبلات,حله محشي كرنب,
+b98-1,menu_tagamoa.csv,المقبلات,ممبار,
+b99-1,menu_tagamoa.csv,المقبلات,رغيف حواوشي ضاني,
+b100-1,menu_tagamoa.csv,المقبلات,رغيف حواوشي كندوز,
+b101-1,menu_tagamoa.csv,المقبلات,رقاق باللحمة المفرومة,
+b102-1,menu_tagamoa.csv,السلطات,طحينة,
+b103-1,menu_tagamoa.csv,السلطات,بابا غنوج,
+b104-1,menu_tagamoa.csv,السلطات,ثومية,
+b105-1,menu_tagamoa.csv,السلطات,طماطم متبلة,
+b106-1,menu_tagamoa.csv,السلطات,زبادي,
+b107-1,menu_tagamoa.csv,السلطات,سلطة خضراء,
+b108-1,menu_tagamoa.csv,السلطات,باذنجان مخلل,
+b109-1,menu_tagamoa.csv,السلطات,خيار مخلل,
+b110-1,menu_tagamoa.csv,السلطات,مخلل مشكل,
+b111-1,menu_tagamoa.csv,السلطات,بنجر,
+b112-1,menu_tagamoa.csv,الحلو,مهلبية,
+b113-1,menu_tagamoa.csv,الحلو,أرز بلبن,
+b114-1,menu_tagamoa.csv,الحلو,كنافة نابلسي جبنة,
+b115-1,menu_tagamoa.csv,الحلو,كنافة نابلسي قشطة,
+b116-1,menu_tagamoa.csv,المشروبات,شاي,
+b117-1,menu_tagamoa.csv,المشروبات,قهوة تركي,
+b118-1,menu_tagamoa.csv,المشروبات,عصير ليمون,
+b119-1,menu_tagamoa.csv,المشروبات,عصير ليمون نعناع,
+b120-1,menu_tagamoa.csv,المشروبات,مياه,
+b121-1,menu_tagamoa.csv,المشروبات,مياه فوارة,
+b122-1,menu_tagamoa.csv,المشروبات,بيبسي,
+b123-1,menu_tagamoa.csv,المشروبات,ريد بول,
+b124-1,menu_tagamoa.csv,المشروبات,عصير فريش,

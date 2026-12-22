@@ -17,3 +17,11 @@ export function lastOrder(): { number: string; phone: string } | null {
     return null
   }
 }
+
+export function forgetOrder(): void {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    /* storage unavailable */
+  }
+}

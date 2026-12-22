@@ -219,6 +219,55 @@ describe('placing orders', () => {
     await at('2027-01-04 12:00+02')
   })
 
+  it('refuses an order whose prices or total differ from what the customer saw', async () => {
+    await at('2027-01-04 12:30+02')
+    const base = await pickup('ashry', '01044445555')
+    const size = base.items[0].size_id // ashry صدور فراخ ربع, 170
+    const count = async () => (await db.query<{ n: number }>("select count(*)::int as n from orders where phone = '01044445555'")).rows[0].n
+    const agreed = { ...base, items: [{ size_id: size, qty: 2, price: 170 }], expected_total: 340 }
+
+    // The price changes between the page being shown and the order being sent.
+    await db.exec(`update menu_item_sizes set price = 185 where id = ${size}`)
+    await expect(place(agreed)).rejects.toThrow(/PRICE_CHANGED/)
+    await expect(place({ ...base, expected_total: 170 })).rejects.toThrow(/PRICE_CHANGED/)
+    expect(await count()).toBe(0)
+    // An app that does not send them yet is served as before, at today's price.
+    expect((await place(base)).total).toBe(185)
+    expect((await place({ ...agreed, items: [{ size_id: size, qty: 2, price: 185 }], expected_total: 370 })).total).toBe(370)
+    await db.exec(`update menu_item_sizes set price = 170 where id = ${size}`)
+
+    // A delivery fee changed after it was shown.
+    const zone = await zoneId('zagazig', 'المحطة')
+    const fee = Number((await db.query<{ fee: string }>(`select fee::text from delivery_zones where id = ${zone}`)).rows[0].fee)
+    const item = await sizeId('zagazig', 'صدور فراخ', 'ربع')
+    const delivery = { branch_id: 'zagazig', order_type: 'delivery', customer_name: 'عميل تجربة', phone: '01044446666', zone_id: zone, street: 'ش', building: '1', items: [{ size_id: item, qty: 1, price: 170 }], expected_total: 170 + fee }
+    await db.exec(`update delivery_zones set fee = ${fee + 10}, fee_max = ${fee + 10} where id = ${zone}`)
+    await expect(place(delivery)).rejects.toThrow(/PRICE_CHANGED/)
+    await db.exec(`update delivery_zones set fee = ${fee}, fee_max = ${fee} where id = ${zone}`)
+    expect((await place(delivery)).total).toBe(170 + fee)
+  })
+
+  it('refuses a size, item or category switched off after the menu was opened', async () => {
+    await at('2027-01-04 12:40+02')
+    const base = await pickup('ashry', '01044447777')
+    const size = base.items[0].size_id
+    for (const [off, on] of [
+      [`update menu_item_sizes set is_available = false where id = ${size}`, `update menu_item_sizes set is_available = true where id = ${size}`],
+      [
+        `update menu_items set is_active = false where id = (select item_id from menu_item_sizes where id = ${size})`,
+        `update menu_items set is_active = true where id = (select item_id from menu_item_sizes where id = ${size})`,
+      ],
+      [
+        `update menu_categories set is_active = false where id = (select i.category_id from menu_items i join menu_item_sizes s on s.item_id = i.id where s.id = ${size})`,
+        `update menu_categories set is_active = true where id = (select i.category_id from menu_items i join menu_item_sizes s on s.item_id = i.id where s.id = ${size})`,
+      ],
+    ]) {
+      await db.exec(off)
+      await expect(place(base)).rejects.toThrow(/ITEM_UNAVAILABLE/)
+      await db.exec(on)
+    }
+  })
+
   it('limits one phone to three orders in ten minutes', async () => {
     await at('2027-01-04 13:00+02')
     for (let i = 0; i < 3; i++) await place(await pickup('ashry', '01011112222'))
@@ -426,3 +475,24 @@ describe('visitors who did not order', () => {
   })
 })
 
+
+describe('what the checkout reads before sending an order', () => {
+  it('an anonymous visitor may read the switches and the prices on sale, and nothing that is switched off', async () => {
+    const read = () =>
+      as('anon', async () => {
+        const branch = await db.query<{ accepting_orders: boolean }>(`select accepting_orders from branches where id = 'ashry'`)
+        const sizes = await db.query<{ id: number }>(
+          `select s.id, s.price, s.is_available, i.is_active, c.is_active from menu_item_sizes s
+           join menu_items i on i.id = s.item_id join menu_categories c on c.id = i.category_id where i.branch_id = 'ashry'`,
+        )
+        return { open: branch.rows[0].accepting_orders, sizes: sizes.rows.length }
+      })
+    const before = await read()
+    const id = await sizeId('ashry', 'شوربة بهاريز')
+    await db.query('update menu_item_sizes set is_available = false where id = $1', [id])
+    const after = await read()
+    await db.query('update menu_item_sizes set is_available = true where id = $1', [id])
+    expect(before.open).toBe(true)
+    expect(after.sizes).toBe(before.sizes - 1)
+  })
+})

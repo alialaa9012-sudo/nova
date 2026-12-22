@@ -17,7 +17,17 @@ function audio(): AudioContext | null {
   } catch {
     return null
   }
+  // The browser can suspend audio later (a sleeping computer, another app taking the sound device).
+  ctx.onstatechange = () => soundListeners.forEach((listener) => listener(ctx?.state === 'running'))
   return ctx
+}
+
+const soundListeners = new Set<(ready: boolean) => void>()
+
+/** Calls back whenever sound becomes able, or unable, to play. Returns a cleanup. */
+export function onSoundChange(listener: (ready: boolean) => void): () => void {
+  soundListeners.add(listener)
+  return () => void soundListeners.delete(listener)
 }
 
 /** True when a chime would be heard now (or most likely would, before the first one is made). */

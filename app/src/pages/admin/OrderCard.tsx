@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import type { Order } from '@/lib/api'
 import { getBranch } from '@/lib/catalog'
-import { formatCairoDateTime, formatCairoTime, formatEGP } from '@/lib/format'
+import { formatCairoDateTime, formatCairoTime, formatDateAr, formatEGP } from '@/lib/format'
 import { actionLabel, nextStatus, statusLabel } from '@/lib/orderStatus'
 import { cn } from '@/lib/utils'
 import { orderLabel } from '@/lib/orderNumber'
@@ -10,12 +10,15 @@ import { orderLabel } from '@/lib/orderNumber'
 export function OrderCard({
   order,
   now,
+  showDate = false,
   onAdvance,
   onCancel,
   onOpen,
 }: {
   order: Order
   now: Date
+  /** The order is from another day than the one on screen (numbers restart daily). */
+  showDate?: boolean
   onAdvance: () => void
   onCancel: () => void
   onOpen: () => void
@@ -36,6 +39,7 @@ export function OrderCard({
             {orderLabel(order.number)}
           </h2>
           <span className="rounded-full bg-closed-soft px-2 py-0.5 text-xs font-semibold text-closed-ink">فرع {branch?.name}</span>
+          {showDate ? <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-bold text-warning-ink">من {formatDateAr(order.date)}</span> : null}
           <span className="rounded-full border border-line px-2 py-0.5 text-xs font-semibold">{order.orderType === 'delivery' ? 'توصيل' : 'استلام'}</span>
           <span className={cn('ms-auto rounded-full text-xs font-bold tabular-nums', waiting && 'px-2.5 py-1', age)}>منذ {minutes} دقيقة</span>
         </CardTitle>

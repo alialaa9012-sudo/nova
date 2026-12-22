@@ -256,3 +256,21 @@ describe('order numbers', () => {
     expect([orderLabel('07'), orderLabel('A-0012')]).toEqual(['#07', 'A-0012'])
   })
 })
+
+describe('Tagamoa tax base (awaiting the owner\'s decision, nothing changed)', () => {
+  const lines = [{ unitPrice: 500, qty: 1 }]
+  const charges = getBranch('tagamoa')!.charges
+  it('gives 645 today (items only) and would give 655.50 if delivery were taxed', () => {
+    expect(computeTotals(lines, 'delivery', 75, { ...charges, tax_base: 'items_only' }).total).toBe(645)
+    expect(computeTotals(lines, 'delivery', 75, { ...charges, tax_base: 'items_and_delivery' }).total).toBe(655.5)
+    expect(computeTotals(lines, 'delivery', 75, charges).total).toBe(645)
+  })
+})
+
+describe('menu search spelling', async () => {
+  const { matchesSearch } = await import('./text')
+  it('ignores ه/ة and tatweel', () => {
+    expect(matchesSearch('كفتة بقري', 'كفته')).toBe(true)
+    expect(matchesSearch('كفتة بقري', 'كــفتة')).toBe(true)
+  })
+})

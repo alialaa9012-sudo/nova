@@ -1,15 +1,15 @@
 // Demo backend: keeps orders in this browser only and applies the same rules as the
 // database function place_order. Replaced by the Supabase backend in production.
 import { cleanNote } from '../cart'
-import { branches, findSize, getBranch, getZones, type BranchId, type DeliveryZone } from '../catalog'
+import { branches, findSize, getBranch, getMenu, getZones, type BranchId, type DeliveryZone } from '../catalog'
 import { cairoDate } from '../format'
 import { getOpenStatus } from '../hours'
-import { canTransition, PREP_MINUTES, type OrderStatus } from '../orderStatus'
+import { canTransition, isOpenStatus, PREP_MINUTES, type OrderStatus } from '../orderStatus'
 import { cleanOrderNumber } from '../orderNumber'
 import { normalizeEgyptianMobile, toAsciiDigits } from '../phone'
 import { computeTotals, round2 } from '../pricing'
 import { cleanZoneName, DEFAULT_ZONE_TYPE, MAX_ZONE_FEE, MAX_ZONE_NAME, zoneKey, zoneLabel } from '../zones'
-import { ApiError, VISIT_STEPS, type NewZoneInput, type Order, type OrdersApi, type PlaceOrderInput, type VisitFunnel, type VisitStep } from './types'
+import { ApiError, HISTORY_LIMIT, VISIT_STEPS, type NewZoneInput, type Order, type OrdersApi, type PlaceOrderInput, type VisitFunnel, type VisitStep } from './types'
 
 export interface KeyValueStore {
   getItem(key: string): string | null
@@ -19,6 +19,17 @@ export interface KeyValueStore {
 export const ORDERS_KEY = 'km.demo.orders.v1'
 export const ZONES_KEY = 'km.demo.zones.v1'
 export const VISITS_KEY = 'km.demo.visits.v1'
+// Test switches for the demo only (the live backend never reads them):
+/** '1' makes every call fail, like a dropped connection. */
+export const OFFLINE_KEY = 'km.demo.offline.v1'
+/** What the restaurant changed since the menu files were built: see DemoCatalog. */
+export const CATALOG_KEY = 'km.demo.catalog.v1'
+export interface DemoCatalog {
+  paused?: string[]
+  prices?: Record<string, number>
+  unavailable?: string[]
+  zoneFees?: Record<string, number>
+}
 type StoredVisit = { visitId: string; step: VisitStep; branchId?: BranchId; date: string }
 
 /** A zone added from the admin screen, as kept in the store. */
@@ -91,6 +102,20 @@ export function createLocalApi(options: { store: KeyValueStore; now?: () => Date
     }
   }
   const writeVisits = (visits: StoredVisit[]) => store.setItem(VISITS_KEY, JSON.stringify(visits))
+  const changes = (): DemoCatalog => {
+    try {
+      return (JSON.parse(store.getItem(CATALOG_KEY) ?? 'null') as DemoCatalog | null) ?? {}
+    } catch {
+      return {}
+    }
+  }
+  /** A size as it is sold now: the menu file plus the demo changes, or null when not on sale. */
+  const sold = (branchId: string, sizeId: string) => {
+    const found = findSize(branchId, sizeId)
+    const c = changes()
+    if (!found || c.unavailable?.includes(sizeId)) return null
+    return { ...found, price: c.prices?.[sizeId] ?? found.size.price }
+  }
   const toZone = (z: StoredZone): DeliveryZone => ({
     id: z.id,
     type: z.type,
@@ -101,12 +126,15 @@ export function createLocalApi(options: { store: KeyValueStore; now?: () => Date
     custom: true,
   })
   /** The branch's own list followed by the zones added from the admin screen. */
-  const zonesOf = (branchId: string): DeliveryZone[] => [
-    ...getZones(branchId),
-    ...readZones()
-      .filter((z) => z.branchId === branchId)
-      .map(toZone),
-  ]
+  const zonesOf = (branchId: string): DeliveryZone[] => {
+    const fees = changes().zoneFees ?? {}
+    return [
+      ...getZones(branchId),
+      ...readZones()
+        .filter((z) => z.branchId === branchId)
+        .map(toZone),
+    ].map((z) => (z.id in fees ? { ...z, fee: fees[z.id] } : z))
+  }
   const update = (orderId: string, change: (o: Order) => Order): Order => {
     const orders = read()
     const i = orders.findIndex((o) => o.id === orderId)
@@ -135,7 +163,7 @@ export function createLocalApi(options: { store: KeyValueStore; now?: () => Date
     if (changed) write(orders)
   }
 
-  return {
+  const api: OrdersApi = {
     mode: 'local',
 
     async placeOrder(input: PlaceOrderInput) {
@@ -150,6 +178,7 @@ export function createLocalApi(options: { store: KeyValueStore; now?: () => Date
       }
       const branch = getBranch(input.branchId)
       if (!branch) throw new ApiError('BRANCH_NOT_FOUND')
+      if (changes().paused?.includes(branch.id)) throw new ApiError('BRANCH_PAUSED')
       if (!getOpenStatus(branch.hours, at, branch.timezone).isOpen) throw new ApiError('BRANCH_CLOSED')
       if (input.orderType !== 'delivery' && input.orderType !== 'pickup') throw new ApiError('INVALID_ORDER_TYPE')
       const name = input.customerName.trim()
@@ -175,18 +204,22 @@ export function createLocalApi(options: { store: KeyValueStore; now?: () => Date
       if (input.lines.length > 40) throw new ApiError('TOO_MANY_LINES')
       const lines = input.lines.map((line) => {
         if (!Number.isInteger(line.qty) || line.qty < 1 || line.qty > 50) throw new ApiError('INVALID_QTY')
-        const found = findSize(branch.id, line.sizeId)
+        const found = sold(branch.id, line.sizeId)
         if (!found) throw new ApiError('ITEM_UNAVAILABLE')
         if (found.item.advanceNoticeHours) throw new ApiError('ADVANCE_BOOKING_REQUIRED')
+        if (line.price !== undefined && line.price !== found.price) throw new ApiError('PRICE_CHANGED')
         return {
           name: found.item.name,
           sizeLabel: found.size.label,
-          unitPrice: found.size.price,
+          unitPrice: found.price,
           qty: line.qty,
-          lineTotal: round2(found.size.price * line.qty),
+          lineTotal: round2(found.price * line.qty),
           note: cleanNote(line.note),
         }
       })
+
+      const totals = computeTotals(lines, input.orderType, deliveryFee, branch.charges)
+      if (input.expectedTotal !== undefined && input.expectedTotal !== totals.total) throw new ApiError('PRICE_CHANGED')
 
       const date = cairoDate(at)
       const seq = 1 + orders.filter((o) => o.date === date).length // one sequence for all branches
@@ -207,7 +240,7 @@ export function createLocalApi(options: { store: KeyValueStore; now?: () => Date
         landmark: input.orderType === 'delivery' ? clean(input.landmark, 200) : undefined,
         notes: clean(input.notes, 500),
         lines,
-        totals: computeTotals(lines, input.orderType, deliveryFee, branch.charges),
+        totals,
         clientRef: input.clientRef,
         createdAt,
         updatedAt: createdAt,
@@ -239,10 +272,12 @@ export function createLocalApi(options: { store: KeyValueStore; now?: () => Date
 
     async listOrders(options) {
       advanceDue()
-      return read()
+      const found = read()
         .filter((o) => !options?.date || o.date === options.date)
         .filter((o) => !options?.since || (o.updatedAt ?? o.createdAt) > options.since)
+        .filter((o) => !options?.open || isOpenStatus(o.status))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      return options?.date || options?.since || options?.open ? found : found.slice(0, HISTORY_LIMIT)
     },
 
     async getOrder(orderId) {
@@ -293,6 +328,20 @@ export function createLocalApi(options: { store: KeyValueStore; now?: () => Date
 
     async setPosInvoice(orderId, value) {
       return update(orderId, (o) => ({ ...o, posInvoiceNo: clean(value, 40) }))
+    },
+
+    async branchState(branchId) {
+      const prices: Record<string, number | null> = {}
+      for (const category of getMenu(branchId)) {
+        for (const item of category.items) {
+          for (const size of item.sizes) prices[size.id] = sold(branchId, size.id)?.price ?? null
+        }
+      }
+      return { acceptingOrders: !changes().paused?.includes(branchId), prices }
+    },
+
+    async pausedBranches() {
+      return branches.filter((b) => changes().paused?.includes(b.id)).map((b) => b.id)
     },
 
     async listZones(branchId) {
@@ -346,4 +395,15 @@ export function createLocalApi(options: { store: KeyValueStore; now?: () => Date
       }
     },
   }
+
+  // The outage switch applies to every call that would cross the network on the live backend.
+  for (const name of Object.keys(api) as (keyof OrdersApi)[]) {
+    const method = api[name] as unknown
+    if (typeof method !== 'function' || name === 'subscribe') continue
+    ;(api as unknown as Record<string, unknown>)[name] = async (...args: unknown[]) => {
+      if (store.getItem(OFFLINE_KEY) === '1') throw new ApiError('NETWORK')
+      return (method as (...a: unknown[]) => unknown)(...args)
+    }
+  }
+  return api
 }

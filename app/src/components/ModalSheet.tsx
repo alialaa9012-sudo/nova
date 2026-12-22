@@ -13,6 +13,7 @@ export function ModalSheet({
   onOpenChange,
   title,
   description,
+  quietDescription = false,
   hero,
   titleClassName,
   footer,
@@ -22,6 +23,8 @@ export function ModalSheet({
   onOpenChange: (open: boolean) => void
   title: ReactNode
   description: ReactNode
+  /** The description says nothing the screen does not show: keep it for screen readers only. */
+  quietDescription?: boolean
   /** Optional picture across the top (the item photo or its framed sign); the sheet overlaps its lower edge. */
   hero?: ReactNode
   titleClassName?: string
@@ -57,7 +60,7 @@ export function ModalSheet({
             <div className={cn('relative bg-card', hero && '-mt-7 rounded-t-[28px]')}>
               <div className={cn('grid gap-1 px-5 pt-6', !hero && 'pe-[4.5rem]')}>
                 <Dialog.Title className={cn('text-xl leading-7 font-bold', titleClassName)}>{title}</Dialog.Title>
-                <Dialog.Description className="text-[13px] leading-5 text-muted-foreground">{description}</Dialog.Description>
+                <Dialog.Description className={quietDescription ? 'sr-only' : 'text-[13px] leading-5 text-muted-foreground'}>{description}</Dialog.Description>
               </div>
               <div className="px-5 pt-4 pb-5">{children}</div>
             </div>

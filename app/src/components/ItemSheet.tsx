@@ -42,6 +42,7 @@ export function ItemSheet({
       title={item.name}
       titleClassName="font-naskh text-[28px] leading-10"
       description={item.description || 'اختر الكمية وأضف الصنف إلى السلة.'}
+      quietDescription={!item.description}
       hero={<Hero item={item} />}
       footer={
         <div className="flex items-center gap-3">

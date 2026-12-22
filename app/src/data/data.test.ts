@@ -26,7 +26,7 @@ const ZONES = {
 
 const MENU_COLUMNS = [
   'category', 'item', 'size_label', 'price', 'description',
-  'advance_notice_hours', 'status', 'note', 'source',
+  'advance_notice_hours', 'status', 'note', 'source', 'id',
 ]
 const ZONE_COLUMNS = [
   'branch', 'zone_type', 'zone_name', 'fee_min', 'fee_max', 'status', 'note', 'source',

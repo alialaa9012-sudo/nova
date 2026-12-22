@@ -1,5 +1,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { ItemImage } from '@/components/ItemImage'
+import type { MenuCategory } from '@/lib/catalog'
+import { sectionPhoto } from '@/lib/picks'
 import { cn } from '@/lib/utils'
 
 const calm = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -8,16 +11,16 @@ const arrow =
   'absolute top-1/2 z-10 hidden size-9 -translate-y-1/2 place-items-center rounded-full bg-card text-foreground shadow-nav outline-none hover:bg-control focus-visible:ring-3 focus-visible:ring-ring/50 lg:grid'
 
 /**
- * The categories as words in the Naskh face, with gold diamonds between them; the active one is a
- * brown pill framed in gold, kept in view. Phones swipe the row (a fade at each edge shows there is
- * more); from 1024px every category is shown on wrapped rows.
+ * Each category as a round photo of one of its dishes with the name under it (the owner's choice);
+ * the active one wears a gold ring and is kept in view. Phones swipe the row (a fade at each edge
+ * shows there is more); from 1280px every category fits on one row.
  */
 export function CategoryBar({
   categories,
   activeId,
   onSelect,
 }: {
-  categories: { id: string; name: string }[]
+  categories: MenuCategory[]
   activeId: string | null
   onSelect: (id: string) => void
 }) {
@@ -71,15 +74,14 @@ export function CategoryBar({
     <nav aria-label="أقسام المنيو" className="relative">
       <div
         ref={bar}
-        className="-mx-4 overflow-x-auto px-4 py-2 [scrollbar-width:none] md:-mx-6 md:px-6 lg:mx-0 lg:overflow-visible lg:px-0 lg:[mask-image:none]!"
+        className="-mx-4 overflow-x-auto px-4 py-2 [scrollbar-width:none] md:-mx-6 md:px-6 lg:-mx-1 lg:px-1 xl:mx-0 xl:overflow-visible xl:px-0 xl:[mask-image:none]!"
         style={{ maskImage: fade, WebkitMaskImage: fade }}
       >
-        <ul className="flex w-max items-center gap-x-1 lg:w-auto lg:flex-wrap lg:gap-y-2.5">
-          {categories.map((c, i) => {
+        <ul className="flex w-max items-start gap-x-1.5 xl:w-auto xl:gap-x-1">
+          {categories.map((c) => {
             const active = c.id === activeId
             return (
-              <li key={c.id} className="flex items-center gap-x-1">
-                {i > 0 ? <span className="mx-1 size-1.5 rotate-45 bg-gold/70" aria-hidden="true" /> : null}
+              <li key={c.id} className="xl:min-w-0 xl:flex-1">
                 <a
                   href={`#${c.id}`}
                   aria-current={active ? 'true' : undefined}
@@ -87,14 +89,12 @@ export function CategoryBar({
                     e.preventDefault()
                     onSelect(c.id)
                   }}
-                  className={cn(
-                    'relative flex h-11 items-center rounded-full px-2 font-naskh text-[19px] leading-none font-bold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:text-[21px]',
-                    active
-                      ? 'bg-linear-to-br from-[#3a271a] to-brand px-[18px] text-primary-foreground ring-1 ring-gold before:absolute before:start-[7px] before:size-[5px] before:rotate-45 before:bg-gold-hi after:absolute after:end-[7px] after:size-[5px] after:rotate-45 after:bg-gold-hi'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
+                  className="group flex w-[72px] flex-col items-center gap-1.5 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50 xl:w-full"
                 >
-                  <span className="pb-1">{c.name}</span>
+                  <span className={cn('rounded-full p-[3px] ring-2', active ? 'ring-gold' : 'ring-transparent group-hover:ring-gold/40')}>
+                    <ItemImage src={sectionPhoto(c)} name="" category={c.name} className="size-[52px] rounded-full after:hidden" iconClassName="size-7" />
+                  </span>
+                  <span className={cn('w-full text-center text-[12px] leading-[15px]', active ? 'font-extrabold text-foreground' : 'font-semibold text-muted-foreground group-hover:text-foreground')}>{c.name}</span>
                 </a>
               </li>
             )

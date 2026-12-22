@@ -4,15 +4,23 @@ import { Link } from 'react-router'
 import { BottomNav } from '@/components/BottomNav'
 import { HeroBanner } from '@/components/HeroBanner'
 import { OpenBadge } from '@/components/OpenBadge'
+import { usePaused } from '@/hooks/usePaused'
 import { Button } from '@/components/ui/button'
 import { useNow } from '@/hooks/useNow'
-import { brand, branches, heroBanners, type Branch } from '@/lib/catalog'
+import { brand, branches, heroBanners, type Branch, type BranchId } from '@/lib/catalog'
+import ashryCover from '@/assets/covers/ashry.webp'
+import tagamoaCover from '@/assets/covers/tagamoa.webp'
+import zagazigCover from '@/assets/covers/zagazig.webp'
 import { lastOrder } from '@/lib/lastOrder'
 import { orderLabel } from '@/lib/orderNumber'
 import { recordStep } from '@/lib/visits'
 
 const iconLink =
-  'grid size-[clamp(44px,6.4vh,52px)] shrink-0 place-items-center rounded-2xl bg-control text-foreground ring-1 ring-border outline-none hover:bg-gold-soft focus-visible:ring-3 focus-visible:ring-ring/50 lg:size-14 [&_svg]:size-[18px] lg:[&_svg]:size-6'
+  'grid size-[clamp(44px,6.4vh,52px)] shrink-0 place-items-center rounded-2xl bg-band/80 text-gold-hi ring-1 ring-gold-hi/45 outline-none hover:bg-band focus-visible:ring-3 focus-visible:ring-ring/50 lg:size-14 [&_svg]:size-[18px] lg:[&_svg]:size-6'
+
+/** One real dish sold in each branch, saved small: ضلوع خليها مشاوي، ميكس جريل، صينية خليها مشاوي. */
+const COVER: Record<BranchId, string> = { ashry: ashryCover, zagazig: zagazigCover, tagamoa: tagamoaCover }
+const POSITION: Record<BranchId, string> = { ashry: 'object-[30%_55%] lg:object-[50%_60%]', zagazig: 'object-[60%_60%] lg:object-center', tagamoa: 'object-center' }
 
 /** The address without the city, which the branch name already says. */
 function shortAddress(branch: Branch) {
@@ -23,16 +31,18 @@ function shortAddress(branch: Branch) {
  * One branch: name with its status badge on the same row (the badge always sits at the far end),
  * the address on one line, then «اطلب الآن» with call and map beside it.
  */
-function BranchCard({ branch, now }: { branch: Branch; now: Date }) {
+function BranchCard({ branch, now, paused }: { branch: Branch; now: Date; paused: boolean }) {
   return (
-    <article className="flex h-full flex-col rounded-[20px] border border-border bg-card px-3.5 py-[clamp(8px,1.2vh,12px)] shadow-card lg:rounded-[28px] lg:p-6">
-      <div className="flex items-center justify-between gap-2 lg:flex-col lg:items-start">
+    <article className="relative isolate flex h-full flex-col overflow-hidden rounded-[20px] bg-band px-3.5 py-[clamp(8px,1.2vh,12px)] text-band-ink shadow-cta lg:min-h-[400px] lg:rounded-[28px] lg:p-6">
+      <img src={COVER[branch.id]} alt="" className={`absolute inset-y-0 end-0 -z-20 h-full w-[66%] object-cover lg:bottom-auto lg:h-[64%] lg:w-full ${POSITION[branch.id]}`} />
+      <span className="absolute inset-0 -z-10 bg-[linear-gradient(to_left,#1e140d_42%,rgb(30_20_13/0.8)_56%,rgb(30_20_13/0)_80%)] lg:bg-[linear-gradient(to_top,#1e140d_37%,rgb(30_20_13/0.7)_52%,rgb(30_20_13/0)_70%)]" aria-hidden="true" />
+      <div className="grid justify-items-start gap-1 lg:mt-auto lg:gap-2">
         <h2 className="min-w-0 text-[17px] leading-[24px] font-bold text-balance lg:text-2xl">فرع {branch.name}</h2>
-        <OpenBadge branch={branch} now={now} className="lg:px-3.5 lg:py-1.5 lg:text-[13px]" />
+        <OpenBadge branch={branch} now={now} paused={paused} className="bg-transparent! p-0! text-gold-hi! ring-0! lg:text-[14px]" />
       </div>
-      <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted-foreground lg:mt-2 lg:text-[15px]" title={branch.address}>{shortAddress(branch)}</p>
-      <div className="mt-auto flex items-center gap-2 pt-[clamp(6px,1.1vh,11px)] lg:gap-2.5 lg:pt-5">
-        <Button asChild className="h-[clamp(44px,6.4vh,52px)] min-w-0 flex-1 text-[15px] lg:h-14 lg:text-[19px] lg:[&_svg]:size-5">
+      <p className="mt-0.5 line-clamp-2 max-w-[52%] [@media(max-width:1023px)_and_(max-height:760px)]:hidden text-xs leading-5 text-band-muted lg:mt-2 lg:max-w-none lg:text-[15px]" title={branch.address}>{shortAddress(branch)}</p>
+      <div className="mt-auto flex items-center gap-2 pt-[clamp(6px,1.1vh,11px)] lg:mt-0 lg:gap-2.5 lg:pt-5">
+        <Button asChild className="h-[clamp(44px,6.4vh,52px)] min-w-0 flex-1 border-0 from-[#d8b57a] to-gold text-[15px] text-brand shadow-none hover:to-gold-deep [&_svg]:text-brand! lg:h-14 lg:text-[19px] lg:[&_svg]:size-5">
           <Link to={`/branch/${branch.id}`} aria-label={`اطلب من فرع ${branch.name}`}>
             <ShoppingBag aria-hidden="true" /> اطلب الآن
           </Link>
@@ -65,6 +75,7 @@ function Slogan() {
 
 export function HomePage() {
   const now = useNow()
+  const paused = usePaused()
   const previous = lastOrder()
   useEffect(() => recordStep('home'), [])
   return (
@@ -124,11 +135,11 @@ export function HomePage() {
               cards (up to a limit), so a tall screen gets taller cards instead of an empty band. */}
           <ul
             id="branches"
-            className="mx-auto mt-[clamp(10px,1.8vh,16px)] grid w-full scroll-mt-24 gap-[clamp(8px,1.5vh,14px)] short-phone:mt-3 short-phone:gap-2 max-lg:max-h-[34rem] max-lg:flex-1 max-lg:auto-rows-fr md:max-w-[640px] lg:mt-11 lg:max-w-none lg:grid-cols-3 lg:gap-[22px]"
+            className="mx-auto mt-[clamp(10px,1.8vh,16px)] grid w-full scroll-mt-24 gap-[clamp(8px,1.5vh,14px)] short-phone:mt-3 short-phone:gap-2 max-lg:max-h-[34rem] max-lg:flex-1 max-lg:auto-rows-fr md:max-w-[640px] lg:mt-8 lg:max-w-none lg:grid-cols-3 lg:gap-[22px]"
           >
             {branches.map((b) => (
               <li key={b.id} className="min-w-0">
-                <BranchCard branch={b} now={now} />
+                <BranchCard branch={b} now={now} paused={paused.includes(b.id)} />
               </li>
             ))}
           </ul>

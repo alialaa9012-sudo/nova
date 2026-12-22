@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Field } from '@/components/Field'
+import { Button } from '@/components/ui/button'
 import { SelectInput } from '@/components/SelectInput'
 import { Input } from '@/components/ui/input'
 import { api } from '@/lib/api'
@@ -28,14 +29,23 @@ export function VisitsPage() {
   const [branchFilter, setBranchFilter] = useState<'all' | BranchId>('all')
   const [funnel, setFunnel] = useState<VisitFunnel | null>(null)
 
+  // What the numbers on screen are for, and whether the last read failed.
+  const [shown, setShown] = useState('')
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const wantedKey = `${date}|${branchFilter}`
+
   useEffect(() => {
     let alive = true
     const load = async () => {
       try {
         const f = await api.visitFunnel({ date, branchId: branchFilter === 'all' ? undefined : branchFilter })
-        if (alive) setFunnel(f)
+        if (!alive) return
+        setFunnel(f)
+        setShown(`${date}|${branchFilter}`)
+        setFailed(false)
       } catch {
-        /* offline: the next tick tries again */
+        if (alive) setFailed(true) // the last numbers stay, with a warning; the next minute tries again
       }
     }
     void load()
@@ -44,7 +54,7 @@ export function VisitsPage() {
       alive = false
       clearInterval(timer)
     }
-  }, [date, branchFilter])
+  }, [date, branchFilter, attempt])
 
   const didNotOrder = funnel ? funnel.visitors - funnel.ordered : 0
   const stops = branchFilter === 'all' ? STOPS : STOPS.slice(1) // a branch's visitors all opened its menu
@@ -73,8 +83,16 @@ export function VisitsPage() {
           </Field>
         </div>
 
-        {!funnel ? (
-          <p aria-busy="true">جاري التحميل…</p>
+        {failed ? (
+          <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[20px] bg-danger-soft px-4 py-3 text-sm font-semibold text-danger-ink ring-1 ring-danger/30">
+            <p className="min-w-48 flex-1">تعذّر تحديث أرقام الزوار. تأكد من الإنترنت.</p>
+            <Button variant="outline" className="h-11 px-5 max-sm:w-full" onClick={() => setAttempt((n) => n + 1)}>
+              حاول مرة أخرى
+            </Button>
+          </div>
+        ) : null}
+        {!funnel || shown !== wantedKey ? (
+          failed ? null : <p aria-busy="true">جاري التحميل…</p>
         ) : (
           <>
             <ul className="grid grid-cols-3 gap-2 sm:gap-3" aria-label="ملخص الزوار">
@@ -112,7 +130,7 @@ export function VisitsPage() {
                 </ol>
               )}
               <p className="text-xs text-muted-foreground">
-                يُحسب كل جهاز زائراً واحداً في اليوم، بلا اسم أو رقم موبايل. يتحدّث كل دقيقة.
+                يُحسب كل متصفح زائراً واحداً في اليوم، فالعدد ليس عدد أشخاص مختلفين. بلا اسم أو رقم موبايل. يتحدّث كل دقيقة.
               </p>
             </section>
           </>

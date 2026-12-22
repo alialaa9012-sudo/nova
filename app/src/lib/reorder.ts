@@ -15,7 +15,7 @@ export function reorderLines(branchId: BranchId, order: Pick<Order, 'lines'>): {
       missing.push(l.name)
       continue
     }
-    lines.push({ sizeId: size.id, itemId: item.id, name: item.name, sizeLabel: size.label, unitPrice: size.price, qty: l.qty, note: l.note })
+    lines.push({ sizeId: size.id, itemId: item.id, name: item.name, sizeLabel: size.label, unitPrice: size.price, qty: l.qty, note: l.note, idv: 2 })
   }
   return { lines, missing }
 }

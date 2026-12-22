@@ -1,10 +1,11 @@
-import { ArrowRight, Clock, Search, ShoppingBag, X } from 'lucide-react'
+import { ArrowRight, Clock, LayoutGrid, Search, ShoppingBag, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { CartSheet } from '@/components/CartSheet'
 import { CategoryBar } from '@/components/CategoryBar'
-import { ItemCard } from '@/components/ItemCard'
+import { CategorySheet } from '@/components/CategorySheet'
+import { ItemCard, PickCard, SmallCard } from '@/components/ItemCard'
 import { ItemSheet } from '@/components/ItemSheet'
 import { OpenBadge } from '@/components/OpenBadge'
 import { PromoStrip } from '@/components/PromoStrip'
@@ -12,11 +13,14 @@ import { headerButton } from '@/components/header-styles'
 import { Button } from '@/components/ui/button'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { useNow } from '@/hooks/useNow'
-import { cartCount, cartSubtotal } from '@/lib/cart'
+import { PAUSED_MESSAGE, usePaused } from '@/hooks/usePaused'
+import { cartCount, cartSubtotal, lineKey } from '@/lib/cart'
+import { getPicks, LIGHT } from '@/lib/picks'
 import { brand, getMenu, getMenuStrip, type MenuItem } from '@/lib/catalog'
 import { formatEGP } from '@/lib/format'
 import { formatTimeAr, getOpenStatus } from '@/lib/hours'
 import { matchesSearch, searchKey } from '@/lib/text'
+import { cn } from '@/lib/utils'
 import { useBranch } from '@/state/branch-context'
 import { useCart } from '@/state/cart-context'
 import { recordStep } from '@/lib/visits'
@@ -80,12 +84,19 @@ export function MenuPage() {
   const reordered = (location.state as { reordered?: { added: number; missing: string[] } } | null)?.reordered
   const [cartOpen, setCartOpen] = useState(() => Boolean(reordered))
   useEffect(() => recordStep('menu', branch.id), [branch.id])
+  const reviewCount = lines.filter((l) => l.review).length
+  useEffect(() => {
+    if (reviewCount) toast('المنيو اتغير. فيه صنف في سلتك محتاج تراجعه.', { id: 'cart-review' })
+  }, [reviewCount])
+  const paused = usePaused().includes(branch.id)
   useEffect(() => {
     if (!reordered) return
     navigate(location.pathname, { replace: true, state: null }) // a reload must not reopen it
     if (reordered.missing.length) toast(`غير متاح الآن: ${reordered.missing.join('، ')}`)
   }, [reordered, navigate, location.pathname])
   const [query, setQuery] = useState('')
+  const [sectionsOpen, setSectionsOpen] = useState(false)
+  const picks = useMemo(() => getPicks(branch.id), [branch.id])
   const sticky = useRef<HTMLDivElement>(null)
   const top = useRef<HTMLDivElement>(null)
   const [stickyHeight, setStickyHeight] = useState(56)
@@ -122,7 +133,9 @@ export function MenuPage() {
   }, [])
 
   const status = getOpenStatus(branch.hours, now, branch.timezone)
-  const closedMessage = status.isOpen
+  const closedMessage = paused
+    ? PAUSED_MESSAGE
+    : status.isOpen
     ? null
     : `الفرع مغلق الآن${status.opensAt ? `، ويفتح ${formatTimeAr(status.opensAt)}` : ''}. تقدر تجهز طلبك وتأكده في مواعيد العمل.`
   const cartButton = (size: string) => (
@@ -140,12 +153,33 @@ export function MenuPage() {
       <span className="sr-only">)</span>
     </button>
   )
-  const count = cartCount(lines)
+  // Lines waiting for review stay counted, so a cart holding only those can still be opened.
+  const count = cartCount(lines) + lines.filter((l) => l.review).length
 
   function openCart() {
     toast.dismiss() // an "added to cart" message would sit on top of the cart total
     setCartOpen(true)
   }
+
+  /** One press adds or removes one of a single-size dish. */
+  function change(item: MenuItem, delta: 1 | -1) {
+    const size = item.sizes[0]
+    const line = lines.find((l) => l.sizeId === size.id && !l.note && !l.review)
+    if (line) {
+      const key = lineKey(line)
+      dispatch(line.qty + delta < 1 ? { type: 'remove', key } : { type: 'setQty', key, qty: line.qty + delta })
+    } else if (delta === 1) {
+      dispatch({ type: 'add', qty: 1, line: { sizeId: size.id, itemId: item.id, name: item.name, sizeLabel: size.label, unitPrice: size.price, idv: 2 } })
+      recordStep('cart', branch.id)
+    }
+  }
+  const quickProps = (item: MenuItem) => ({
+    item,
+    phone: branch.phones[0],
+    onAdd: () => setSelected(item),
+    qty: lines.find((l) => l.sizeId === item.sizes[0].id && !l.note && !l.review)?.qty ?? 0,
+    onChange: (delta: 1 | -1) => change(item, delta),
+  })
 
   function goToSection(id: string) {
     selectSection(id)
@@ -167,7 +201,7 @@ export function MenuPage() {
           <div className="grid min-w-0 justify-items-start border-s border-border ps-2.5 leading-tight lg:hidden">
             <span className="text-xs font-bold text-muted-foreground" aria-hidden="true">فرع</span>
             <span className="max-w-full truncate font-naskh text-lg font-bold" aria-hidden="true">{branch.name}</span>
-            <OpenBadge branch={branch} now={now} className="mt-0.5 bg-transparent p-0 ring-0" />
+            <OpenBadge branch={branch} now={now} paused={paused} className="mt-0.5 bg-transparent p-0 ring-0" />
           </div>
           <div className="relative order-last basis-full lg:order-none lg:basis-auto lg:max-w-[520px] lg:flex-1 lg:mx-auto">
             <SearchField query={query} setQuery={setQuery} />
@@ -178,7 +212,7 @@ export function MenuPage() {
           <h1 className="sr-only lg:not-sr-only lg:text-[34px] lg:leading-[48px] lg:font-extrabold">
             <span className="sr-only">منيو </span>فرع {branch.name}
           </h1>
-          <OpenBadge branch={branch} now={now} className="hidden px-3.5 py-1.5 text-[13px] lg:inline-flex" />
+          <OpenBadge branch={branch} now={now} paused={paused} className="hidden px-3.5 py-1.5 text-[13px] lg:inline-flex" />
         </div>
       </header>
       <main id="content" tabIndex={-1} className="outline-none mx-auto max-w-[1240px] min-[1700px]:max-w-[1480px] px-4 pb-28 md:px-6 lg:px-8">
@@ -194,6 +228,15 @@ export function MenuPage() {
           </p>
         ) : null}
         <PromoStrip strip={getMenuStrip(branch.id)} />
+        {!wanted && picks.length > 0 ? (
+          <section aria-label="من اختيارنا" className="pt-2.5">
+            <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:-mx-6 md:scroll-px-6 md:px-6 lg:mx-0 lg:scroll-px-0 lg:gap-3.5 lg:px-0">
+              {picks.map((item, i) => (
+                <PickCard key={item.id} item={item} onAdd={() => setSelected(item)} priority={i < 2} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <div ref={sticky} className="sticky top-[env(safe-area-inset-top,0px)] z-20 -mx-4 mt-1 bg-background/95 px-4 backdrop-blur-sm md:-mx-6 md:px-6 lg:mx-0 lg:px-0">
           {collapsed ? (
             <div className="flex items-center gap-2.5 pt-2 lg:hidden">
@@ -205,7 +248,15 @@ export function MenuPage() {
               {cartButton("size-[38px] rounded-xl after:absolute after:-inset-[3px] after:content-['']")}
             </div>
           ) : null}
-          <CategoryBar categories={shown} activeId={activeId} onSelect={goToSection} />
+          <div className="flex items-start gap-1 lg:block">
+            <button type="button" onClick={() => setSectionsOpen(true)} className="mt-[15px] grid size-11 shrink-0 place-items-center rounded-2xl bg-control text-brand-text outline-none hover:bg-gold-soft focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden">
+              <LayoutGrid className="size-5" aria-hidden="true" />
+              <span className="sr-only">كل الأقسام</span>
+            </button>
+            <div className="-me-4 min-w-0 flex-1 overflow-hidden ps-3 md:-me-6 lg:m-0 lg:overflow-visible lg:p-0">
+              <CategoryBar categories={shown} activeId={activeId} onSelect={goToSection} />
+            </div>
+          </div>
           {collapsed ? <div className="-mx-4 h-px bg-border md:-mx-6 lg:hidden" /> : null}
         </div>
         {shown.length === 0 ? (
@@ -217,13 +268,25 @@ export function MenuPage() {
           </div>
         ) : null}
         {shown.map((category, ci) => (
-          <section key={category.id} id={category.id} aria-labelledby={`${category.id}-title`} style={{ scrollMarginTop: offset }}>
+          <section key={category.id} id={category.id} aria-labelledby={`${category.id}-title`}
+            // On phones the slim branch row joins the bar once the page scrolls, so an instant jump from the top allows for it (a smooth one ends after the row is in).
+            className={cn('last:min-h-[calc(100dvh-170px)]', !collapsed && 'motion-reduce:max-lg:[--slim:46px]')}
+            style={{ scrollMarginTop: `calc(${offset}px + var(--slim, 0px))` }}
+          >
             <SectionTitle id={`${category.id}-title`}>{category.name}</SectionTitle>
-            <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3 lg:grid-cols-5 lg:gap-3.5 xl:grid-cols-6">
-              {category.items.map((item, ii) => (
-                <ItemCard key={item.id} item={item} phone={branch.phones[0]} onAdd={() => setSelected(item)} priority={ci === 0 && ii < 4} />
-              ))}
-            </ul>
+            {LIGHT.includes(category.name) ? (
+              <ul className="grid grid-cols-3 gap-2 max-[339px]:grid-cols-2 md:grid-cols-5 md:gap-3 lg:grid-cols-6 xl:grid-cols-8">
+                {category.items.map((item) => (
+                  <SmallCard key={item.id} {...quickProps(item)} />
+                ))}
+              </ul>
+            ) : (
+              <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3 lg:grid-cols-5 lg:gap-3.5 xl:grid-cols-6">
+                {category.items.map((item, ii) => (
+                  <ItemCard key={item.id} {...quickProps(item)} priority={ci === 0 && ii < 2} />
+                ))}
+              </ul>
+            )}
           </section>
         ))}
       </main>
@@ -257,7 +320,7 @@ export function MenuPage() {
             dispatch({
               type: 'add',
               qty,
-              line: { sizeId: size.id, itemId: selected.id, name: selected.name, sizeLabel: size.label, unitPrice: size.price, note },
+              line: { sizeId: size.id, itemId: selected.id, name: selected.name, sizeLabel: size.label, unitPrice: size.price, note, idv: 2 },
             })
             recordStep('cart', branch.id)
             toast.success(`أُضيف ${selected.name}${size.label ? ` (${size.label})` : ''} إلى السلة`)
@@ -265,6 +328,15 @@ export function MenuPage() {
           }}
         />
       ) : null}
+      <CategorySheet
+        open={sectionsOpen}
+        onOpenChange={setSectionsOpen}
+        categories={shown}
+        onSelect={(id) => {
+          setSectionsOpen(false)
+          window.setTimeout(() => goToSection(id), 260)
+        }}
+      />
       <CartSheet open={cartOpen} onOpenChange={setCartOpen} branch={branch} closedMessage={closedMessage} />
     </>
   )

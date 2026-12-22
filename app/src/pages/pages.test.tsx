@@ -111,7 +111,7 @@ describe('ordering', () => {
     )
     renderAt('/branch/tagamoa/checkout')
     // the saved price (1) is replaced by the catalog price (250)
-    await user.click(screen.getByRole('button', { name: 'تأكيد الطلب · 570 ج.م' }))
+    await user.click(screen.getByRole('button', { name: 'تأكيد الطلب · 570 ج.م + التوصيل' }))
     expect(screen.getByText('اكتب الاسم.')).toBeInTheDocument()
     expect(screen.getByText('اختر المنطقة.')).toBeInTheDocument()
     expect(screen.getByLabelText('الاسم')).toHaveFocus()

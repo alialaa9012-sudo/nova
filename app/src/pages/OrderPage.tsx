@@ -27,12 +27,21 @@ export function OrderPage() {
   // with the number alone it finds today's order with that number.
   const phone = navState?.phone ?? (remembered?.number === number ? remembered.phone : undefined)
   const [order, setOrder] = useState<Order | null | undefined>(undefined)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let alive = true
     const load = async () => {
-      const found = await api.trackOrder(number, phone ?? null)
-      if (alive) setOrder(found)
+      try {
+        const found = await api.trackOrder(number, phone ?? null)
+        if (!alive) return
+        setOrder(found)
+        setFailed(false)
+      } catch {
+        // A status already on screen stays; the next read tries again.
+        if (alive) setFailed(true)
+      }
     }
     void load()
     // The customer gets no push, so the status is re-read every 15 seconds while the page is open.
@@ -41,7 +50,7 @@ export function OrderPage() {
       alive = false
       stop()
     }
-  }, [number, phone])
+  }, [number, phone, attempt])
 
   /** The dark band with the page's own title and line, for the states before the order shows. */
   const band = (title: ReactNode, line?: string) => (
@@ -50,6 +59,32 @@ export function OrderPage() {
       {line ? <p className="mt-1 text-sm leading-[22px] text-band-muted">{line}</p> : null}
     </BandHeader>
   )
+
+  if (order === undefined && failed) {
+    return (
+      <>
+        <title>تعذّر تحميل الطلب | خليها مشاوي</title>
+        {band('تعذّر تحميل الطلب', 'تأكد من اتصال الإنترنت ثم حاول مرة أخرى.')}
+        <BandSheet className="grid gap-2 pt-5 pb-12">
+          <Button
+            size="lg"
+            className="h-14 w-full text-base"
+            onClick={() => {
+              setFailed(false)
+              setAttempt((n) => n + 1)
+            }}
+          >
+            <RotateCcw aria-hidden="true" /> حاول مرة أخرى
+          </Button>
+          <Button asChild variant="outline" className="h-12">
+            <a href={brand.whatsappUrl} target="_blank" rel="noopener noreferrer">
+              <MessageCircle aria-hidden="true" /> واتساب
+            </a>
+          </Button>
+        </BandSheet>
+      </>
+    )
+  }
 
   if (order === undefined) {
     return (

@@ -1,5 +1,5 @@
-import { BellRing } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { BellRing, WifiOff } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Field } from '@/components/Field'
 import { SelectInput } from '@/components/SelectInput'
@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useNow } from '@/hooks/useNow'
 import { api, errorMessage, type Order } from '@/lib/api'
-import { askNotify, notify, notifyPermission, playBeep, soundReady, startRinging, stopRinging, unlockSound, unlockSoundOnGesture } from '@/lib/alerts'
+import { askNotify, notify, notifyPermission, onSoundChange, playBeep, soundReady, startRinging, stopRinging, unlockSound, unlockSoundOnGesture } from '@/lib/alerts'
 import { branches, getBranch } from '@/lib/catalog'
-import { cairoDate, formatDateAr, formatEGP } from '@/lib/format'
-import { nextStatus, statusLabel, type OrderStatus } from '@/lib/orderStatus'
+import { cairoDate, formatCairoTime, formatDateAr, formatEGP } from '@/lib/format'
+import { isOpenStatus, nextStatus, statusLabel, type OrderStatus } from '@/lib/orderStatus'
 import { toAsciiDigits } from '@/lib/phone'
 import { cn } from '@/lib/utils'
 import { AdminNav } from './AdminNav'
@@ -18,6 +18,7 @@ import { CancelDialog } from './CancelDialog'
 import { OrderCard } from './OrderCard'
 import { OrderDetailsSheet } from './OrderDetailsSheet'
 import { cleanOrderNumber, orderLabel } from '@/lib/orderNumber'
+import { STALE_MS, useBoardOrders } from './useBoardOrders'
 
 type Filter = OrderStatus | 'all'
 const FILTERS: { value: Filter; label: string }[] = [
@@ -32,115 +33,35 @@ const FILTERS: { value: Filter; label: string }[] = [
 /** A filter field as three rows of the filter grid: label (pushed down to its box), box, caption. */
 const FIELD_CELL = 'row-span-3 grid-rows-subgrid [&>label]:self-end'
 
-/** How often the board asks for orders created or changed since its last look. */
-const POLL_MS = 15_000
-/** How often it re-reads the whole day, in case something was missed or removed. */
-const FULL_RELOAD_MS = 5 * 60_000
-
-const stamp = (o: Order) => Date.parse(o.updatedAt ?? o.createdAt) || 0
-
-/** Puts fresh copies of orders into the list, never replacing a copy with an older one. */
-function mergeOrders(list: Order[], incoming: Order[]): Order[] {
-  const next = list.slice()
-  for (const order of incoming) {
-    const i = next.findIndex((o) => o.id === order.id)
-    if (i < 0) next.unshift(order)
-    else if (stamp(order) >= stamp(next[i])) next[i] = order
-  }
-  return next
-}
-
 export function AdminPage() {
   const now = useNow(15_000)
-  const [orders, setOrders] = useState<Order[]>([])
-  const [loaded, setLoaded] = useState(false)
+  const today = cairoDate(now)
+  // null follows today (also across midnight); a day the agent picked stays; '' is all days.
+  const [picked, setPicked] = useState<string | null>(null)
+  const date = picked ?? today
   const [branchFilter, setBranchFilter] = useState('all')
-  const [date, setDate] = useState(() => cairoDate(new Date()))
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('new')
   const [detailId, setDetailId] = useState<string | null>(null)
   const [cancelId, setCancelId] = useState<string | null>(null)
   const [sound, setSound] = useState(soundReady)
   const [permission, setPermission] = useState(notifyPermission)
-  const known = useRef<Set<string> | null>(null)
 
-  // The board holds one day's orders. A push from the database fetches only the order that changed.
-  // Pushes can be lost (a dropped connection, a sleeping screen), so every 15 seconds it also asks for
-  // whatever changed since its last look, and re-reads the whole day every 5 minutes.
-  useEffect(() => {
-    let alive = true
-    let cursor = 0 // the newest change seen, in ms
-    known.current = null // a new day is not a burst of new orders
-    const day = date || undefined
-
-    const announce = (fresh: Order[]) => {
-      const waiting = fresh.filter((o) => o.status === 'new')
-      if (waiting.length === 0) return
-      toast.success(`طلب جديد: ${waiting.map((o) => orderLabel(o.number)).join('، ')}`)
-      if (document.hidden || !document.hasFocus()) {
-        for (const o of waiting) {
-          const where = `${getBranch(o.branchId)?.name ?? ''} · ${o.orderType === 'delivery' ? 'توصيل' : 'استلام'}`
-          notify(`طلب جديد ${orderLabel(o.number)}`, `${where} · ${formatEGP(o.totals.total)}`, o.id)
-        }
+  const announce = useCallback((waiting: Order[]) => {
+    toast.success(`طلب جديد: ${waiting.map((o) => orderLabel(o.number)).join('، ')}`)
+    if (document.hidden || !document.hasFocus()) {
+      for (const o of waiting) {
+        const where = `${getBranch(o.branchId)?.name ?? ''} · ${o.orderType === 'delivery' ? 'توصيل' : 'استلام'}`
+        notify(`طلب جديد ${orderLabel(o.number)}`, `${where} · ${formatEGP(o.totals.total)}`, o.id)
       }
     }
-    const take = (incoming: Order[], replace: boolean) => {
-      for (const o of incoming) cursor = Math.max(cursor, stamp(o))
-      const seen = known.current
-      if (seen) announce(incoming.filter((o) => !seen.has(o.id)))
-      known.current = new Set([...(replace ? [] : (seen ?? [])), ...incoming.map((o) => o.id)])
-      setOrders((list) => (replace ? incoming : mergeOrders(list, incoming)))
-      setLoaded(true)
-    }
-    const load = async () => {
-      try {
-        const list = await api.listOrders({ date: day })
-        if (alive) take(list, true)
-      } catch {
-        /* offline: the next tick tries again */
-      }
-    }
-    const poll = async () => {
-      if (!cursor) return load()
-      try {
-        // A little overlap: a change saved during the last look can carry a slightly older time.
-        const list = await api.listOrders({ date: day, since: new Date(cursor - 15_000).toISOString() })
-        if (alive && list.length) take(list, false)
-      } catch {
-        /* offline: the next tick tries again */
-      }
-    }
-    const refreshOne = async (orderId: string) => {
-      try {
-        const order = await api.getOrder(orderId)
-        if (!alive) return
-        if (!order || (date && order.date !== date)) setOrders((list) => list.filter((o) => o.id !== orderId))
-        else take([order], false)
-      } catch {
-        void poll()
-      }
-    }
-    const onVisible = () => {
-      if (!document.hidden) void poll()
-    }
-
-    void load()
-    const stop = api.subscribe((change) => void (change?.orderId ? refreshOne(change.orderId) : load()), { pollMs: FULL_RELOAD_MS })
-    const timer = setInterval(() => void poll(), POLL_MS)
-    document.addEventListener('visibilitychange', onVisible)
-    window.addEventListener('online', onVisible)
-    return () => {
-      alive = false
-      stop()
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', onVisible)
-      window.removeEventListener('online', onVisible)
-    }
-  }, [date])
+  }, [])
+  const { orders, loadedDate, truncated, sync, reload, upsert } = useBoardOrders(date, announce)
 
   // A click or key press anywhere unlocks sound. The reminder bar stays until its own button is used:
   // removing it mid-click would move the page under the pointer and the click would land elsewhere.
   useEffect(() => unlockSoundOnGesture(), [])
+  useEffect(() => onSoundChange(setSound), [])
 
   // The board rings for as long as any order is still waiting to be accepted, on every screen that
   // shows it, and stops once each one is accepted or cancelled (here or on another screen).
@@ -176,18 +97,26 @@ export function AdminPage() {
     playBeep()
   }
 
-  function upsert(order: Order) {
-    known.current?.add(order.id)
-    setOrders((list) => mergeOrders(list, [order]))
-  }
-
   const q = cleanOrderNumber(toAsciiDigits(query))
+  // On today's board, unfinished orders of earlier days stay in the queues until someone closes them.
+  const carried = (o: Order) => picked === null && o.date < today && isOpenStatus(o.status)
   const inScope = orders.filter(
     (o) =>
       (branchFilter === 'all' || o.branchId === branchFilter) &&
-      (!date || o.date === date) &&
+      (!date || o.date === date || carried(o)) &&
       (!q || o.number.includes(q) || o.phone.includes(q)),
   )
+  const carriedCount = orders.filter(carried).length
+  const hiddenWaiting = waitingCount - inScope.filter((o) => o.status === 'new').length
+  const loading = loadedDate !== date
+  const stale = sync.failures >= 2 || (sync.lastOk !== null && now.getTime() - sync.lastOk > STALE_MS)
+
+  function showEverythingWaiting() {
+    setPicked(null)
+    setBranchFilter('all')
+    setQuery('')
+    setFilter('new')
+  }
   const countOf = (f: Filter) => (f === 'all' ? inScope.length : inScope.filter((o) => o.status === f).length)
   // Work queues show the longest-waiting order first; history views show the latest first.
   const oldestFirst = filter === 'new' || filter === 'preparing' || filter === 'out_for_delivery'
@@ -234,6 +163,31 @@ export function AdminPage() {
             </Button>
           </div>
         ) : null}
+        {stale ? (
+          <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[20px] bg-danger-soft px-4 py-3 text-sm font-semibold text-danger-ink ring-1 ring-danger/30">
+            <WifiOff aria-hidden className="size-5 shrink-0" />
+            <p className="min-w-48 flex-1">
+              الاتصال متقطع، والطلبات اللي قدامك ممكن تكون قديمة.
+              {sync.lastOk ? ` آخر تحديث ${formatCairoTime(new Date(sync.lastOk).toISOString())}.` : ''}
+            </p>
+            <Button variant="outline" className="h-11 px-5 max-sm:w-full" onClick={reload}>
+              حاول التحديث الآن
+            </Button>
+          </div>
+        ) : null}
+        {hiddenWaiting > 0 ? (
+          <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[20px] bg-warning-soft px-4 py-3 text-sm font-semibold text-warning-ink ring-1 ring-warning-ink/20">
+            <p className="min-w-48 flex-1">فيه {hiddenWaiting} طلب جديد مستني القبول ومش ظاهر بالتصفية الحالية.</p>
+            <Button variant="outline" className="h-11 px-5 max-sm:w-full" onClick={showEverythingWaiting}>
+              اعرض الطلبات الجديدة
+            </Button>
+          </div>
+        ) : null}
+        {carriedCount > 0 ? (
+          <p role="status" className="rounded-[20px] bg-warning-soft px-4 py-3 text-sm font-semibold text-warning-ink ring-1 ring-warning-ink/20">
+            فيه {carriedCount} طلب من يوم سابق لسه ما اتقفلش. ظاهر هنا وعليه تاريخه.
+          </p>
+        ) : null}
         {/* One grid for labels, boxes and status buttons. Each field is a subgrid of three rows (label, box,
             caption), so the boxes stay on one line even when a label wraps or only the date has a caption.
             The status buttons sit beside the boxes from 1280px and on their own row below that; on phones that row
@@ -250,9 +204,14 @@ export function AdminPage() {
             </SelectInput>
           </Field>
           <Field id="f-date" label="التاريخ" className={FIELD_CELL}>
-            <Input id="f-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-describedby="f-date-ar" />
+            <Input id="f-date" type="date" value={date} onChange={(e) => setPicked(e.target.value === today ? null : e.target.value)} aria-describedby="f-date-ar" />
             <p id="f-date-ar" className="text-xs font-semibold text-muted-foreground">
-              {formatDateAr(date)}
+              {date ? formatDateAr(date) : 'كل الأيام'}
+              {picked !== null ? (
+                <button type="button" onClick={() => setPicked(null)} className="ms-2 inline-flex min-h-6 items-center font-extrabold text-brand-text underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                  رجوع لليوم
+                </button>
+              ) : null}
             </p>
           </Field>
           <Field id="f-search" label="بحث برقم الطلب أو الموبايل" className={cn(FIELD_CELL, 'col-span-2 mt-3 sm:col-span-1 sm:mt-0')}>
@@ -273,7 +232,26 @@ export function AdminPage() {
             ))}
           </div>
         </div>
-        {!loaded ? (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs font-semibold text-muted-foreground">
+          <span>{sync.lastOk ? `آخر تحديث ${formatCairoTime(new Date(sync.lastOk).toISOString())}` : 'لم يكتمل أي تحديث بعد'}</span>
+          <span aria-hidden="true">·</span>
+          <span>{sound ? 'صوت التنبيه جاهز' : 'صوت التنبيه غير مفعّل'}</span>
+          {sound ? (
+            <button type="button" onClick={playBeep} className="min-h-8 font-extrabold text-brand-text underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+              جرّب الجرس
+            </button>
+          ) : null}
+          {permission === 'denied' ? <span>· إشعارات الكمبيوتر مرفوضة من المتصفح، اعتمد على الجرس</span> : null}
+        </p>
+        {truncated ? <p className="px-1 text-xs font-semibold text-muted-foreground">يعرض أحدث 1000 طلب فقط. اختر تاريخاً لرؤية يوم أقدم.</p> : null}
+        {loading && sync.failures > 0 ? (
+          <div role="alert" className="grid justify-items-center gap-3 rounded-[20px] bg-card p-8 text-center shadow-card">
+            <p className="font-bold">تعذّر تحميل الطلبات. تأكد من الإنترنت.</p>
+            <Button variant="outline" className="h-11 px-5" onClick={reload}>
+              حاول مرة أخرى
+            </Button>
+          </div>
+        ) : loading ? (
           <p aria-busy="true">جاري تحميل الطلبات…</p>
         ) : visible.length === 0 ? (
           <p className="rounded-[20px] bg-card p-8 text-center text-muted-foreground shadow-card">لا توجد طلبات بهذه التصفية.</p>
@@ -281,7 +259,7 @@ export function AdminPage() {
           <ul className="grid gap-3 lg:grid-cols-2 min-[90rem]:grid-cols-3" aria-label="قائمة الطلبات">
             {visible.map((o) => (
               <li key={o.id}>
-                <OrderCard order={o} now={now} onAdvance={() => void advance(o)} onCancel={() => setCancelId(o.id)} onOpen={() => setDetailId(o.id)} />
+                <OrderCard order={o} now={now} showDate={o.date !== date} onAdvance={() => void advance(o)} onCancel={() => setCancelId(o.id)} onOpen={() => setDetailId(o.id)} />
               </li>
             ))}
           </ul>

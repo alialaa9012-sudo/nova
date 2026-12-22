@@ -68,7 +68,7 @@ export function OrderSummary({
         ) : null}
         {totals.service > 0 ? <Row label={`خدمة ${servicePercent}٪`} value={formatEGP(totals.service)} /> : null}
         {totals.tax > 0 ? <Row label={`ضريبة ${taxPercent}٪`} value={formatEGP(totals.tax)} /> : null}
-        <Row label={zonePending && orderType === 'delivery' ? 'الإجمالي بدون التوصيل' : 'الإجمالي'} value={formatEGP(totals.total)} strong />
+        <Row label={zonePending && orderType === 'delivery' ? 'الإجمالي قبل التوصيل' : 'الإجمالي'} value={formatEGP(totals.total)} strong />
       </dl>
     </div>
   )

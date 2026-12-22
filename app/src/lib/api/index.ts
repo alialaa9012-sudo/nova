@@ -79,6 +79,8 @@ export const api: OrdersApi = {
   logVisit: call('logVisit'),
   visitFunnel: call('visitFunnel'),
   advanceDueOrders: call('advanceDueOrders'),
+  branchState: call('branchState'),
+  pausedBranches: call('pausedBranches'),
   listZones: call('listZones'),
   addZone: call('addZone'),
   removeZone: call('removeZone'),
@@ -87,4 +89,4 @@ export const api: OrdersApi = {
 
 export { errorMessage } from './errors'
 export { ApiError } from './types'
-export type { AuthApi, NewZoneInput, Order, OrdersApi, PlaceOrderInput } from './types'
+export type { AuthApi, BranchState, NewZoneInput, Order, OrdersApi, PlaceOrderInput } from './types'

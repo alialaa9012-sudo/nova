@@ -18,8 +18,13 @@ export interface PlaceOrderInput {
    * after a lost response) returns the order already placed instead of placing a second one.
    */
   clientRef?: string
-  /** note: the customer's note on that item, at most 120 characters. */
-  lines: { sizeId: string; qty: number; note?: string }[]
+  /** The total the customer saw and agreed to; the order is refused (PRICE_CHANGED) if it differs. */
+  expectedTotal?: number
+  /**
+   * note: the customer's note on that item, at most 120 characters.
+   * price: the unit price the customer saw; refused (PRICE_CHANGED) if it differs.
+   */
+  lines: { sizeId: string; qty: number; note?: string; price?: number }[]
 }
 
 export interface NewZoneInput {
@@ -84,6 +89,17 @@ export const VISIT_STEPS: VisitStep[] = ['home', 'menu', 'cart', 'checkout', 'or
 /** One day's visitors, and how many stopped at each step (the furthest each one reached). */
 export type VisitFunnel = { visitors: number } & Record<VisitStep, number>
 
+/** What the restaurant sells right now, which may differ from the menu built into the app. */
+export interface BranchState {
+  /** False while the branch has paused online orders. */
+  acceptingOrders: boolean
+  /** Price per size id of the app's menu; null when that size is no longer on sale. */
+  prices: Record<string, number | null>
+}
+
+/** How many orders the all-history view shows (the latest ones). Other reads are never cut. */
+export const HISTORY_LIMIT = 1000
+
 /** Same error codes as the database functions (e.g. BRANCH_CLOSED). */
 export class ApiError extends Error {
   code: string
@@ -117,10 +133,11 @@ export interface OrdersApi {
    */
   trackOrder(number: string | null, phone: string | null): Promise<Order | null>
   /**
-   * Staff: orders of one Cairo date (YYYY-MM-DD), or the latest 1000 without a date. With `since`
-   * (an ISO time) only the orders created or changed after it, so a board can poll cheaply.
+   * Staff orders, newest first. `date`: every order of that Cairo day. `open`: every unfinished order
+   * of any day. `since` (an ISO time): every order created or changed after it, so a board can poll
+   * cheaply. With none of them, only the latest HISTORY_LIMIT orders.
    */
-  listOrders(options?: { date?: string; since?: string }): Promise<Order[]>
+  listOrders(options?: { date?: string; since?: string; open?: boolean }): Promise<Order[]>
   /** Staff: one order, or null when it no longer exists. */
   getOrder(orderId: string): Promise<Order | null>
   setStatus(orderId: string, status: OrderStatus, note?: string): Promise<Order>
@@ -131,6 +148,10 @@ export interface OrdersApi {
   visitFunnel(options: { date: string; branchId?: BranchId }): Promise<VisitFunnel>
   /** Moves every order whose preparation time is up (the database also does this each minute). */
   advanceDueOrders(): Promise<void>
+  /** Whether the branch takes orders now, and today's price of everything on its menu. */
+  branchState(branchId: BranchId): Promise<BranchState>
+  /** The branches that have paused online orders. */
+  pausedBranches(): Promise<BranchId[]>
   /** Zones a customer of this branch can choose, including zones added by the admin. */
   listZones(branchId: BranchId): Promise<DeliveryZone[]>
   addZone(branchId: BranchId, input: NewZoneInput): Promise<DeliveryZone>
