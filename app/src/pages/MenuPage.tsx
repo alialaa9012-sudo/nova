@@ -49,7 +49,7 @@ function SearchField({ query, setQuery }: { query: string; setQuery: (q: string)
         placeholder="ابحث عن صنف…"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="peer h-11 w-full rounded-2xl bg-card ps-11 pe-12 text-[15px] ring-1 ring-border outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-gold lg:h-[54px] lg:bg-control"
+        className="peer h-11 w-full rounded-2xl bg-card ps-11 pe-12 text-base ring-1 ring-border outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-gold lg:h-[54px] lg:bg-control"
       />
       {query ? (
         <button
@@ -158,7 +158,7 @@ export function MenuPage() {
       <title>{`منيو فرع ${branch.name} | خليها مشاوي`}</title>
       <header ref={top} className="mx-auto max-w-[1240px] min-[1700px]:max-w-[1480px] px-4 md:px-6 lg:px-8">
         {/* Phones: back, logo, branch and cart on one row with the search under it. From 1024px the search sits in that row. */}
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 pt-2.5 pb-1.5 lg:flex-nowrap lg:gap-x-4 lg:pt-3.5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 pt-2.5 pb-1.5 max-[359px]:gap-x-1.5 lg:flex-nowrap lg:gap-x-4 lg:pt-3.5">
           <Link to="/" className={headerButton}>
             <ArrowRight className="size-5" aria-hidden="true" />
             <span className="sr-only">كل الفروع</span>

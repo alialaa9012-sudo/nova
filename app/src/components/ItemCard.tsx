@@ -1,15 +1,21 @@
 import { Phone, Plus } from 'lucide-react'
 import type { MenuItem } from '@/lib/catalog'
+import { formatEGP } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { ItemImage } from './ItemImage'
 
 const BADGE_COLORS = { a: 'bg-badge-a text-white', b: 'bg-badge-b text-foreground', c: 'bg-badge-c text-white' }
 
 /**
- * A menu item: its photo (or drawn sign) and its name, with a «+». Prices and sizes appear when the
- * item is opened. The whole card is the press target; items booked ahead show a call link instead.
+ * A menu item: its photo (or drawn sign), name and price (the lowest one, after «من», when sizes
+ * differ), with a «+». Sizes appear when the item is opened. The whole card is the press target;
+ * items booked ahead show a call link instead.
  */
 export function ItemCard({ item, phone, onAdd, priority = false }: { item: MenuItem; phone: string; onAdd: () => void; /** First cards on screen: load their photo right away. */ priority?: boolean }) {
+  const prices = item.sizes.map((size) => size.price)
+  const lowestPrice = Math.min(...prices)
+  const hasSeveralPrices = prices.some((price) => price !== lowestPrice)
+
   return (
     <li
       className={cn(
@@ -21,8 +27,13 @@ export function ItemCard({ item, phone, onAdd, priority = false }: { item: MenuI
       {item.badge ? (
         <span className={cn('absolute start-3 top-3 rounded-full px-2.5 py-1 text-[11px] leading-[14px] font-bold', BADGE_COLORS[item.badge.style])}>{item.badge.text}</span>
       ) : null}
-      <div className="flex items-center gap-2 px-1.5 pt-2">
-        <p className="min-w-0 flex-1 font-naskh text-[18px] leading-[26px] font-bold lg:text-[18px]">{item.name}</p>
+      {/* The name gets the card's full width; price and «+» share the bottom row. */}
+      <div className="flex grow flex-wrap content-between items-center gap-x-2 gap-y-1 px-1.5 pt-2">
+        <p className="min-w-0 basis-full font-naskh text-[18px] leading-[26px] font-bold">{item.name}</p>
+        <p className="min-w-0 flex-1 text-sm leading-5 font-extrabold text-brand-text tabular-nums">
+          {hasSeveralPrices ? <span className="font-semibold">من </span> : null}
+          {formatEGP(lowestPrice)}
+        </p>
         {item.advanceNoticeHours ? (
           <a
             href={`tel:${phone}`}
@@ -36,7 +47,7 @@ export function ItemCard({ item, phone, onAdd, priority = false }: { item: MenuI
             type="button"
             aria-label={`أضف ${item.name}`}
             onClick={onAdd}
-            className="grid size-[34px] shrink-0 place-items-center rounded-full bg-linear-to-br from-[#3a271a] to-brand text-gold-hi outline-none after:absolute after:inset-0 after:content-[''] hover:to-brand-pressed"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#3a271a] to-brand text-gold-hi outline-none after:absolute after:inset-0 after:content-[''] hover:to-brand-pressed"
           >
             <Plus className="size-[18px] stroke-[2.6]" aria-hidden="true" />
           </button>

@@ -58,8 +58,14 @@ describe('item photos in app/menu-images', () => {
     rerender(<ul><ItemCard item={sample} phone="0100" onAdd={() => {}} /></ul>)
     expect(container.querySelector('img')).toBeNull()
     expect(screen.getByRole('button', { name: 'أضف صدور فراخ' })).toBeInTheDocument()
-    // prices and sizes show when the item is opened, not on the card
-    expect(screen.queryByText(/ج\.م/)).toBeNull()
+  })
+
+  it('shows the price on the card, as «من» the lowest one when sizes differ', () => {
+    const { container, rerender } = render(<ul><ItemCard item={sample} phone="0100" onAdd={() => {}} /></ul>)
+    expect(container).toHaveTextContent('من 170 ج.م')
+    rerender(<ul><ItemCard item={{ ...sample, sizes: [sample.sizes[1]] }} phone="0100" onAdd={() => {}} /></ul>)
+    expect(container).toHaveTextContent('340 ج.م')
+    expect(container).not.toHaveTextContent('من ')
   })
 })
 
