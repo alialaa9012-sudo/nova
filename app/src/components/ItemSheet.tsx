@@ -97,7 +97,7 @@ export function ItemSheet({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               aria-describedby="item-note-count"
-              className="block min-h-[84px] w-full resize-none rounded-2xl border-2 border-gold bg-surface px-3.5 pt-3 pb-6 text-[15px] leading-6 outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
+              className="block min-h-[84px] w-full resize-none rounded-2xl border-2 border-gold bg-surface px-3.5 pt-3 pb-6 text-base leading-6 outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
             />
             <span id="item-note-count" className="pointer-events-none absolute start-3.5 bottom-2 text-xs text-muted-foreground tabular-nums" dir="ltr">
               {note.length} / {MAX_NOTE}
