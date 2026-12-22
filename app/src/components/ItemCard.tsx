@@ -1,6 +1,7 @@
 import { Minus, Phone, Plus } from 'lucide-react'
 import type { MenuItem } from '@/lib/catalog'
 import { formatEGP } from '@/lib/format'
+import { pickPhoto } from '@/lib/picks'
 import { cn } from '@/lib/utils'
 import { ItemImage } from './ItemImage'
 
@@ -130,7 +131,7 @@ export function SmallCard(props: Props) {
 export function PickCard({ item, onAdd, priority }: { item: MenuItem; onAdd: () => void; priority?: boolean }) {
   return (
     <li className="relative isolate aspect-[1.5] w-[72%] shrink-0 snap-start overflow-hidden rounded-[22px] bg-band shadow-cta md:w-[300px]">
-      <img src={item.image} alt="" loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} decoding="async" className="absolute inset-0 -z-20 size-full object-cover" />
+      <ItemImage src={pickPhoto(item)} priority={priority} name={item.name} category={item.category} className="absolute inset-0 -z-20 size-full" />
       <span className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(30_20_13/0.94)_8%,rgb(30_20_13/0.6)_32%,transparent_60%)]" aria-hidden="true" />
       <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-2 text-band-ink">
         <p className="font-naskh text-[21px] leading-8 font-bold">

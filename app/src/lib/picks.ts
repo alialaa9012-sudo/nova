@@ -1,4 +1,5 @@
 import { getMenu, type BranchId, type MenuCategory, type MenuItem } from '@/lib/catalog'
+import { imageKey } from '@/lib/text'
 
 /**
  * The dishes at the top of the menu, chosen by the owner on 2026-12-22 (one from each kind), for now.
@@ -17,6 +18,15 @@ export function getPicks(branchId: BranchId): MenuItem[] {
   const all = getMenu(branchId).flatMap((c) => c.items)
   return PICKS[branchId].flatMap((n) => all.find((i) => i.name === n && !i.advanceNoticeHours) ?? [])
 }
+/** 600×400 copies of their photos (src/assets/picks, named after the dish): a fifth of the full size, so the menu opens fast. */
+const photos = new Map(
+  Object.entries(import.meta.glob<string>('../assets/picks/*.webp', { eager: true, query: '?url', import: 'default' })).map(([path, url]) => [
+    imageKey(path.slice(path.lastIndexOf('/') + 1, -'.webp'.length)),
+    url,
+  ]),
+)
+export const pickPhoto = (item: MenuItem): string | undefined => photos.get(imageKey(item.name)) ?? item.image
+
 /** Two from each side section, photo first, leaving out what is already in the cart. */
 export function getSides(branchId: string, inCart: string[]): MenuItem[] {
   const groups = ['السلطات', 'المقبلات', 'الأطباق الجانبية', 'المشروبات'].map((n) =>

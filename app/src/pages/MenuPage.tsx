@@ -232,7 +232,7 @@ export function MenuPage() {
           <section aria-label="من اختيارنا" className="pt-2.5">
             <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:-mx-6 md:scroll-px-6 md:px-6 lg:mx-0 lg:scroll-px-0 lg:gap-3.5 lg:px-0">
               {picks.map((item, i) => (
-                <PickCard key={item.id} item={item} onAdd={() => setSelected(item)} priority={i < 2} />
+                <PickCard key={item.id} item={item} onAdd={() => setSelected(item)} priority={i === 0} />
               ))}
             </ul>
           </section>

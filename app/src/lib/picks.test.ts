@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getMenu, type BranchId } from './catalog'
-import { getPicks, getSides, LIGHT, sectionPhoto } from './picks'
+import { getPicks, getSides, LIGHT, pickPhoto, sectionPhoto } from './picks'
 
 const names = (id: BranchId) => getPicks(id).map((i) => i.name)
 
@@ -12,7 +12,10 @@ describe('dishes at the top of the menu', () => {
     expect(names('tagamoa')).toEqual(['فتة موزة بقري', 'حمام مشوي محشي فريك', 'لحم سوبر مندي', 'صينية خليها مشاوي'])
   })
   it('every one has a real photo and can be ordered online', () => {
-    for (const id of ['ashry', 'zagazig', 'tagamoa'] as const) for (const i of getPicks(id)) expect(i.image && !i.advanceNoticeHours, i.name).toBeTruthy()
+    for (const id of ['ashry', 'zagazig', 'tagamoa'] as const) for (const i of getPicks(id)) {
+      expect(i.image && !i.advanceNoticeHours, i.name).toBeTruthy()
+      expect(pickPhoto(i), `${i.name}: needs its light copy in src/assets/picks`).toMatch(/picks/)
+    }
   })
   it('uses section names that exist, and suggests nothing already in the cart or booked ahead', () => {
     for (const id of ['ashry', 'tagamoa'] as const) {
